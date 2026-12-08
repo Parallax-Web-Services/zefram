@@ -1,0 +1,26 @@
+<?php
+
+namespace {{ name }}\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * A conversation started by a visitor. Its updated_at marks the latest activity.
+ */
+#[Table('{{ table }}_threads')]
+#[Fillable(['session_id', 'author', 'title', 'body'])]
+#[Hidden(['session_id'])]
+class Thread extends Model
+{
+    /**
+     * @return HasMany<Comment, $this>
+     */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+}

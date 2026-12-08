@@ -1,0 +1,38 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('{{ table }}_threads', function (Blueprint $table): void {
+            $table->id();
+            $table->string('session_id', 40)->index();
+            $table->string('author', 40);
+            $table->string('title', 120);
+            $table->text('body');
+            $table->timestamps();
+            $table->index('updated_at');
+        });
+
+        Schema::create('{{ table }}_comments', function (Blueprint $table): void {
+            $table->id();
+            $table->foreignId('thread_id')->constrained('{{ table }}_threads')->cascadeOnDelete();
+            $table->foreignId('parent_id')->nullable()->constrained('{{ table }}_comments')->cascadeOnDelete();
+            $table->unsignedTinyInteger('depth')->default(0);
+            $table->string('session_id', 40)->index();
+            $table->string('author', 40);
+            $table->text('body');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('{{ table }}_comments');
+        Schema::dropIfExists('{{ table }}_threads');
+    }
+};

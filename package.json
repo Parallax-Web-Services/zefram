@@ -5,7 +5,7 @@
     "scripts": {
         "build": "vp build && vp build --config vite.browser.config.ts && vp build --config vite.preview.config.ts && node scripts/copy-preview.js",
         "dev": "vp dev",
-        "test:js": "node --test packages/zefram-js/tests/runtime.test.js modules/notes/resources/js/tests/browser.test.js resources/js/tests/slipstream-kit.test.js",
+        "test:js": "node --test packages/zefram-js/tests/runtime.test.js modules/forum/resources/js/tests/browser.test.js resources/js/tests/slipstream-kit.test.js resources/js/tests/voyage-sample.test.js",
         "serve:js": "vp preview --config vite.browser.config.ts --host 127.0.0.1 --port 4173"
     },
     "devDependencies": {

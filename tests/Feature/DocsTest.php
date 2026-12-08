@@ -23,7 +23,7 @@ class DocsTest extends TestCase
             ->component('Docs', false)
             ->where('section', 'getting-started')
             ->where('edition', 'js')
-            ->where('moduleName', 'Ideas')
+            ->where('moduleName', 'Community')
         );
     }
 
@@ -72,7 +72,7 @@ class DocsTest extends TestCase
         $response = $this->get(route('docs', ['name' => ['unexpected shape']]));
 
         $response->assertOk()->assertInertia(fn (Assert $page): Assert => $page
-            ->where('moduleName', 'Ideas')
+            ->where('moduleName', 'Community')
         );
     }
 

@@ -22,7 +22,7 @@ function GettingStarted({ edition, tourUrl, nextUrl }) {
     return (
         <>
             <p className="text-lg leading-8 text-muted">
-                Start with a small Notes app. React and Tailwind handle the screen; choose where your notes live.
+                Start with a forum: threads, comments, and replies inside replies. React and Tailwind handle the screen; choose where conversations live.
             </p>
             <p className="mt-4 leading-7 text-muted">
                 Already running Zefram? <a className="text-brand-light underline underline-offset-4 hover:text-ink" href={tourUrl}>Start Maiden Voyage</a> and learn by changing real code.
@@ -30,8 +30,8 @@ function GettingStarted({ edition, tourUrl, nextUrl }) {
             <SectionHeading id="requirements">What you need</SectionHeading>
             <p className="leading-7 text-muted">
                 {edition === 'js'
-                    ? 'For the browser preview, use Node.js 24 with npm. The preview runs entirely in your browser and saves notes in browser storage.'
-                    : 'For the PHP app, you need PHP 8.4 or later with the SQLite extension, Composer, and Node.js 24 with npm. Notes are saved in SQLite for your browser session.'}
+                    ? 'For the browser preview, use Node.js 24 with npm. The preview runs entirely in your browser and saves threads in browser storage.'
+                    : 'For the PHP app, you need PHP 8.4 or later with the SQLite extension, Composer, and Node.js 24 with npm. Threads are saved in SQLite and shared with everyone using your app.'}
             </p>
             <SectionHeading id="run">Run it</SectionHeading>
             <p className="leading-7 text-muted">Open a terminal in your Zefram checkout.</p>
@@ -58,15 +58,15 @@ function GettingStarted({ edition, tourUrl, nextUrl }) {
             )}
             <SectionHeading id="first-app">Build your first app</SectionHeading>
             <p className="leading-7 text-muted">
-                Maiden Voyage walks you through three edits: name your app, connect the Save button, and show your saved notes.
+                Maiden Voyage walks you through three edits: name your forum, connect the form that starts a thread, and render replies inside replies with a recursive component.
                 Each step explains what to change, why it matters, and what you should see.
             </p>
             <p className="mt-4 border-l-2 border-brand-border pl-4 leading-7 text-muted">
-                <strong className="font-semibold text-ink">Expected result:</strong> an app that saves an idea, displays it, and keeps it after a reload.
-                {edition === 'js' ? ' Browser notes stay in the same browser and site.' : ' PHP notes stay with the same browser session.'}
+                <strong className="font-semibold text-ink">Expected result:</strong> a forum where you start a thread, comment on it, reply to the comment, and find the whole conversation after a reload.
+                {edition === 'js' ? ' Browser threads stay in the same browser and site.' : ' PHP threads are stored in your app’s database.'}
             </p>
             <p className="mt-7 leading-7 text-muted">
-                Next: <a className="text-brand-light underline underline-offset-4 hover:text-ink" href={nextUrl}>see how the Notes module fits together</a>.
+                Next: <a className="text-brand-light underline underline-offset-4 hover:text-ink" href={nextUrl}>see how the Forum module fits together</a>.
             </p>
         </>
     );
@@ -79,55 +79,72 @@ function Modules({ nextUrl }) {
                 A module keeps one application feature together under the root modules directory: its routes, PHP behavior, database files, and React screen.
             </p>
             <p className="mt-4 leading-7 text-muted">
-                Notes is our first module. Maiden Voyage and the Notes page use the same notes behavior.
-                The React screen receives data and a save callback; the page connects it to browser storage or PHP.
+                Forum is our first module. Maiden Voyage and the Forum page use the same forum behavior.
+                The React screen receives threads and two callbacks, onPost and onReply; the page connects them to browser storage or PHP.
             </p>
             <SectionHeading id="files">Where the files live</SectionHeading>
-            <CodeExample label="Built-in Notes module">{`modules/notes/
+            <CodeExample label="Built-in Forum module">{`modules/forum/
   src/
-    Providers/NotesServiceProvider.php
-    Notes.php
-    Models/Note.php
-    Http/Controllers/NotesController.php
-    Http/Requests/StoreNoteRequest.php
+    Providers/ForumServiceProvider.php
+    Forum.php
+    Models/Thread.php
+    Models/Comment.php
+    Http/Controllers/ForumController.php
+    Http/Requests/StoreThreadRequest.php
+    Http/Requests/StoreCommentRequest.php
   routes/web.php
   database/migrations/
-  database/factories/NoteFactory.php
+  database/factories/ThreadFactory.php
+  database/factories/CommentFactory.php
   resources/js/
-    NotesApp.jsx
+    ForumApp.jsx
     browser.js
-    Pages/Notes.jsx`}</CodeExample>
+    Pages/Forum.jsx`}</CodeExample>
             <dl className="space-y-4 leading-7 text-muted">
                 <div>
                     <dt className="font-semibold text-ink">Feature</dt>
-                    <dd><code className="font-mono text-sm text-ink">NotesApp.jsx</code> renders the form and list. <code className="font-mono text-sm text-ink">browser.js</code> validates and saves browser notes.</dd>
+                    <dd><code className="font-mono text-sm text-ink">ForumApp.jsx</code> renders the thread list, each conversation, and its reply tree. <code className="font-mono text-sm text-ink">browser.js</code> validates and saves browser threads through the same routes the PHP edition uses.</dd>
                 </div>
                 <div>
                     <dt className="font-semibold text-ink">Page</dt>
-                    <dd><code className="font-mono text-sm text-ink">Pages/Notes.jsx</code> connects the screen to its data and chooses JS or PHP storage.</dd>
+                    <dd><code className="font-mono text-sm text-ink">Pages/Forum.jsx</code> connects the screen to its data and chooses JS or PHP storage.</dd>
                 </div>
                 <div>
                     <dt className="font-semibold text-ink">PHP module</dt>
-                    <dd>The Notes namespace belongs to this module. Its provider loads routes and migrations; the controller, request, service, and model handle database notes.</dd>
+                    <dd>The Forum namespace belongs to this module. Its provider loads routes and migrations; the controller, requests, service, and models handle threads and comments. A comment touches its thread, so active conversations rise to the top.</dd>
                 </div>
             </dl>
             <p className="mt-4 leading-7 text-muted">
                 PHP migrations and factories stay inside their module. The provider registers its migrations with Laravel.
-                The page is named <code className="font-mono text-sm text-ink">notes/Notes</code> in Inertia; the first part identifies its module.
+                The page is named <code className="font-mono text-sm text-ink">forum/Forum</code> in Inertia; the first part identifies its module.
             </p>
             <SectionHeading id="reuse">Reuse the screen</SectionHeading>
             <p className="leading-7 text-muted">
-                Import the component from another page. This small example supplies one note and logs submitted titles to the browser console.
+                Import the component from another page. This small example supplies one thread with a comment and logs submitted posts to the browser console.
             </p>
-            <CodeExample label="resources/js/Pages/IdeasPreview.jsx">{`import React from 'react';
-import NotesApp from '../../../modules/notes/resources/js/NotesApp.jsx';
+            <CodeExample label="resources/js/Pages/LoungePreview.jsx">{`import React from 'react';
+import ForumApp from '../../../modules/forum/resources/js/ForumApp.jsx';
 
-export default function IdeasPreview() {
+const now = new Date().toISOString();
+const threads = [{
+    id: 1,
+    title: 'What should we build next?',
+    body: 'Pitch your idea below.',
+    author: 'Ada',
+    mine: false,
+    createdAt: now,
+    lastActivityAt: now,
+    commentCount: 1,
+    comments: [{ id: 1, body: 'A forum!', author: 'Grace', mine: false, createdAt: now, replies: [] }],
+}];
+
+export default function LoungePreview() {
     return (
-        <NotesApp
-            appName="My ideas"
-            notes={[{ id: '1', title: 'Build something fun' }]}
-            onSave={(title) => console.log(title)}
+        <ForumApp
+            forumName="The Lounge"
+            threads={threads}
+            onPost={(post) => console.log(post)}
+            onReply={(reply) => console.log(reply)}
             error={null}
         />
     );
@@ -137,33 +154,33 @@ export default function IdeasPreview() {
             </p>
             <CodeExample label="routes/web.php">{`use Inertia\\Inertia;
 
-Route::get('/ideas-preview', fn () => Inertia::render('IdeasPreview'))
-    ->name('ideas.preview');`}</CodeExample>
+Route::get('/lounge-preview', fn () => Inertia::render('LoungePreview'))
+    ->name('lounge.preview');`}</CodeExample>
             <p className="mb-5 leading-7 text-muted">
                 Keep the existing routes and imports; Route is already imported in this file. Run <code className="font-mono text-sm text-ink">npm run build</code>,
-                then visit <code className="font-mono text-sm text-ink">/ideas-preview</code> on your Laravel server.
+                then visit <code className="font-mono text-sm text-ink">/lounge-preview</code> on your Laravel server.
                 This route example uses the Laravel/Inertia app, rather than the standalone browser tour.
             </p>
             <p className="border-l-2 border-brand-border pl-4 leading-7 text-muted">
-                <strong className="font-semibold text-ink">Expected result:</strong> the same Notes screen with your title and sample note.
-                To save data, connect <code className="font-mono text-sm text-ink">onSave</code> to the browser service or PHP handler, as the existing Notes page does.
+                <strong className="font-semibold text-ink">Expected result:</strong> the forum screen with your name and the sample thread. Open it to see the comment.
+                To save posts, connect <code className="font-mono text-sm text-ink">onPost</code> and <code className="font-mono text-sm text-ink">onReply</code> to the browser service or PHP routes, as the existing Forum page does.
             </p>
             <SectionHeading id="register">Register a module</SectionHeading>
             <p className="leading-7 text-muted">
                 A module with PHP routes needs a Composer namespace mapping and an explicit provider.
-                For example, after generating an Ideas kit, add this entry inside <code className="font-mono text-sm text-ink">autoload.psr-4</code> in <code className="font-mono text-sm text-ink">composer.json</code>.
+                For example, after generating a Community kit, add this entry inside <code className="font-mono text-sm text-ink">autoload.psr-4</code> in <code className="font-mono text-sm text-ink">composer.json</code>.
                 Keep the existing mappings and use commas between entries:
             </p>
-            <CodeExample label="Composer autoload entry">{'"Ideas\\\\": "modules/ideas/src/",'}</CodeExample>
+            <CodeExample label="Composer autoload entry">{'"Community\\\\": "modules/community/src/",'}</CodeExample>
             <p className="mt-4 leading-7 text-muted">Add the provider to the existing array in <code className="font-mono text-sm text-ink">bootstrap/providers.php</code>:</p>
             <CodeExample label="bootstrap/providers.php">{`return [
     App\\Providers\\AppServiceProvider::class,
-    Notes\\Providers\\NotesServiceProvider::class,
-    Ideas\\Providers\\IdeasServiceProvider::class,
+    Forum\\Providers\\ForumServiceProvider::class,
+    Community\\Providers\\CommunityServiceProvider::class,
 ];`}</CodeExample>
             <p className="leading-7 text-muted">Keep your existing providers in the list, then refresh Composer's autoload files:</p>
             <CodeExample label="Autoload command">{'composer dump-autoload'}</CodeExample>
-            <p className="leading-7 text-muted">Composer loads the Ideas namespace; its provider makes the module's routes available.</p>
+            <p className="leading-7 text-muted">Composer loads the Community namespace; its provider makes the module's routes available.</p>
             <p className="mt-7 leading-7 text-muted">
                 Next: <a className="text-brand-light underline underline-offset-4 hover:text-ink" href={nextUrl}>generate your own module with a Slipstream kit</a>.
             </p>
@@ -178,8 +195,8 @@ function SlipstreamKits({ edition, moduleName, standalone, tourUrl }) {
                 A Slipstream kit copies a working feature into your app. The generated files are yours to edit.
             </p>
             <p className="mt-4 leading-7 text-muted">
-                The first kit is Notes. It generates a React module, an Inertia page, and a PHP route provider.
-                JS stores notes in the browser. PHP adds database storage, validation, and a module migration.
+                The first kit is Forum. It generates threads, comments, and nested replies: a React module, an Inertia page, and a PHP route provider.
+                JS stores threads in the browser. PHP adds database storage, validation, reply-depth limits, and a module migration.
             </p>
             <SectionHeading id="requirements">Before you generate</SectionHeading>
             <p className="leading-7 text-muted">
@@ -191,7 +208,7 @@ function SlipstreamKits({ edition, moduleName, standalone, tourUrl }) {
             <KitSetup name={moduleName} edition={edition} standalone={standalone} />
             <SectionHeading id="customize">Make it yours</SectionHeading>
             <p className="leading-7 text-muted">
-                Start in the generated <code className="font-mono text-sm text-ink">NotesApp.jsx</code> to change the form, layout, or copy.
+                Start in the generated <code className="font-mono text-sm text-ink">ForumApp.jsx</code> to change the thread list, conversation layout, or copy.
                 Change the browser service or PHP files when you need different behavior. Rebuild after frontend changes.
             </p>
             <p className="mt-4 leading-7 text-muted">
@@ -204,7 +221,7 @@ function SlipstreamKits({ edition, moduleName, standalone, tourUrl }) {
     );
 }
 
-export default function Docs({ section = 'getting-started', edition = 'js', moduleName = 'Ideas', standalone = false }) {
+export default function Docs({ section = 'getting-started', edition = 'js', moduleName = 'Community', standalone = false }) {
     const currentPage = pages.find((page) => page.id === section) || pages[0];
     const options = { edition, name: moduleName, standalone };
     const tourUrl = standalone ? window.location.pathname : `/?edition=${edition}`;
@@ -220,7 +237,7 @@ export default function Docs({ section = 'getting-started', edition = 'js', modu
                         <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-2">
                             <a href={docsUrl('getting-started', options)} aria-current="page" className={`${linkClass} text-brand-light`}>Docs</a>
                             <a href={tourUrl} className={`${linkClass} text-muted hover:text-ink`}>Maiden Voyage</a>
-                            {!standalone && <a href={`/notes?edition=${edition}`} className={`${linkClass} text-muted hover:text-ink`}>Notes</a>}
+                            {!standalone && <a href={`/forum?edition=${edition}`} className={`${linkClass} text-muted hover:text-ink`}>Forum</a>}
                         </nav>
                     </div>
                 </header>

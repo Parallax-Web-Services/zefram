@@ -29,7 +29,7 @@ export function CodeBlock({ code, label }) {
     );
 }
 
-export default function KitSetup({ name = 'Ideas', edition = 'js', standalone = false, onDownload }) {
+export default function KitSetup({ name = 'Community', edition = 'js', standalone = false, onDownload }) {
     const [moduleName, setModuleName] = useState(name);
     const [kitEdition, setKitEdition] = useState(edition);
     const nameId = useId();
@@ -39,8 +39,8 @@ export default function KitSetup({ name = 'Ideas', edition = 'js', standalone = 
 
     return (
         <div>
-            <p className="text-base leading-7 text-muted">Copy the Notes kit into a new module, then edit the generated files. Run the commands below in your Zefram project directory.</p>
-            <p className="mt-2 text-sm leading-6 text-muted">The kit starts with a working notes app. Your Maiden Voyage edits are not transferred automatically; you can keep them using the component download.</p>
+            <p className="text-base leading-7 text-muted">Copy the Forum kit into a new module, then edit the generated files. Run the commands below in your Zefram project directory.</p>
+            <p className="mt-2 text-sm leading-6 text-muted">The kit starts with a working forum: threads, comments, and nested replies. Your Maiden Voyage edits are not transferred automatically; you can keep them using the component download.</p>
             {standalone && <p className="mt-4 rounded-lg border border-brand-border/45 bg-brand/5 px-4 py-3 text-sm leading-6 text-muted">This is the browser preview. Kit scaffolding requires the full Zefram project with PHP 8.4 or later and its included Slipstream CLI, including for the JS edition. Its React component can also be used in another React app.</p>}
 
             <p className="mt-4 text-sm leading-6 text-muted">On Linux or WSL, add this project directory to your shell's command path once per shell. This selects the project's Slipstream command:</p>
@@ -50,7 +50,7 @@ export default function KitSetup({ name = 'Ideas', edition = 'js', standalone = 
             <form className="my-6 grid gap-4 rounded-lg border border-brand-border/40 bg-surface-raised p-5 sm:grid-cols-2" onSubmit={(event) => event.preventDefault()}>
                 <div>
                     <label htmlFor={nameId} className="mb-2 block text-sm font-semibold text-ink">Module name</label>
-                    <Input id={nameId} value={moduleName} onChange={(event) => setModuleName(event.target.value)} placeholder="Ideas" autoComplete="off" spellCheck={false} aria-invalid={Boolean(plan.error)} aria-describedby={plan.error ? errorId : undefined} />
+                    <Input id={nameId} value={moduleName} onChange={(event) => setModuleName(event.target.value)} placeholder="Community" autoComplete="off" spellCheck={false} aria-invalid={Boolean(plan.error)} aria-describedby={plan.error ? errorId : undefined} />
                     <p className="mt-2 text-sm leading-6 text-muted">Start with a capital letter. Use letters and numbers.</p>
                 </div>
                 <div>
@@ -88,7 +88,7 @@ export default function KitSetup({ name = 'Ideas', edition = 'js', standalone = 
                 </li>
                 <li>
                     <h2 className="text-xl font-semibold text-ink">3. Keep your edits</h2>
-                    <p className="mt-3 text-sm leading-6 text-muted">Optional: download <code className="text-ink">App.jsx</code> from Maiden Voyage, then use its contents to replace <code className="break-words text-ink">{plan.componentPath}</code> before building. The generated page supplies the same <code className="text-ink">notes</code>, <code className="text-ink">onSave</code>, and <code className="text-ink">error</code> props.</p>
+                    <p className="mt-3 text-sm leading-6 text-muted">Optional: download <code className="text-ink">App.jsx</code> from Maiden Voyage, then use its contents to replace <code className="break-words text-ink">{plan.componentPath}</code> before building. The generated page supplies the same <code className="text-ink">threads</code>, <code className="text-ink">onPost</code>, <code className="text-ink">onReply</code>, and <code className="text-ink">error</code> props.</p>
                     {onDownload && <Button variant="secondary" onClick={onDownload} className="mt-3">Download App.jsx</Button>}
                     <p className="mt-2 text-sm leading-6 text-muted">You can also start with the generated component and customize it later.</p>
                 </li>
@@ -96,14 +96,14 @@ export default function KitSetup({ name = 'Ideas', edition = 'js', standalone = 
                     <h2 className="text-xl font-semibold text-ink">4. Build and run</h2>
                     {plan.migrationCommand && <>
                         <CodeBlock label="Migration command" code={plan.migrationCommand} />
-                        <p className="text-sm leading-6 text-muted">Creates this module's notes table in the database configured by your project.</p>
+                        <p className="text-sm leading-6 text-muted">Creates this module's threads and comments tables in the database configured by your project.</p>
                     </>}
                     <CodeBlock label="Build command" code={plan.buildCommand} />
                     <p className="text-sm leading-6 text-muted">Compiles your React page and Tailwind styles. If your Laravel server is not running, start it:</p>
                     <CodeBlock label="Server command" code={plan.serveCommand} />
                     <p className="text-sm leading-6 text-muted">Use the address Artisan prints, then open <code className="text-ink">{plan.visitPath}</code>.{standalone ? ' Generated modules run on that Laravel server.' : ' If you are already viewing these docs on your Laravel server, use the link below.'}</p>
                     {!standalone && <a href={plan.visitPath} className="mt-3 inline-flex rounded-md border border-brand-border bg-[image:var(--brand-gradient)] px-4 py-2.5 text-sm font-semibold text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-light">Open {plan.visitPath}</a>}
-                    <p className="mt-4 text-sm leading-6 text-muted">Expected result: your notes app opens. Save a note and reload the page; the note stays {kitEdition === 'js' ? 'in this browser' : 'in your database session'}. This new module starts with its own notes.</p>
+                    <p className="mt-4 text-sm leading-6 text-muted">Expected result: your forum opens. Start a thread, reply to a comment, and reload the page; the conversation stays {kitEdition === 'js' ? 'in this browser' : 'in your database, shared with everyone using the app'}. This new module starts with its own threads.</p>
                 </li>
             </ol>}
         </div>

@@ -12,6 +12,6 @@ createRoot(document.getElementById('app')).render(
     section
         ? <Docs section={sections.includes(section) ? section : 'getting-started'}
             edition={parameters.get('edition') === 'php' ? 'php' : 'js'}
-            moduleName={parameters.get('name') ?? 'Ideas'} standalone />
-        : <Voyage edition="js" notes={[]} standalone />,
+            moduleName={parameters.get('name') ?? 'Community'} standalone />
+        : <Voyage edition="js" threads={[]} standalone />,
 );

@@ -17,7 +17,7 @@ class SlipstreamCliTest extends TestCase
         $process = $this->runCli(['kit', '--help'], sys_get_temp_dir());
 
         $this->assertSame(0, $process->getExitCode(), $process->getErrorOutput());
-        $this->assertStringContainsString('editable Notes', $process->getOutput());
+        $this->assertStringContainsString('editable Forum', $process->getOutput());
         $this->assertStringContainsString('--edition', $process->getOutput());
     }
 
@@ -39,7 +39,7 @@ class SlipstreamCliTest extends TestCase
 
     public function test_missing_kit_arguments_fail_without_prompting(): void
     {
-        $process = $this->runCli(['kit', 'notes', '--no-interaction']);
+        $process = $this->runCli(['kit', 'forum', '--no-interaction']);
 
         $this->assertSame(1, $process->getExitCode());
         $this->assertStringContainsString('name', $process->getOutput().$process->getErrorOutput());

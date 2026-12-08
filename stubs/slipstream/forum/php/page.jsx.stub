@@ -1,0 +1,38 @@
+import React, { useState } from 'react';
+import { Head, router } from '@inertiajs/react';
+import ForumApp from '../ForumApp.jsx';
+
+export default function {{ name }}({ threads = [], threadsUrl }) {
+    const [error, setError] = useState(null);
+
+    function send(url, data) {
+        return new Promise((resolve) => {
+            router.post(url, data, {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: () => {
+                    setError(null);
+                    resolve(true);
+                },
+                onError: (errors) => {
+                    setError(Object.values(errors)[0] || 'Your post could not be saved.');
+                    resolve(false);
+                },
+                onFinish: () => resolve(false),
+            });
+        });
+    }
+
+    return (
+        <main className="px-6 py-16">
+            <Head title="{{ name }}" />
+            <ForumApp
+                forumName="{{ name }}"
+                threads={threads}
+                error={error}
+                onPost={({ title, body, author }) => send(threadsUrl, { title, body, author })}
+                onReply={({ threadId, parentId, body, author }) => send(`${threadsUrl}/${threadId}/comments`, { body, author, parent_id: parentId })}
+            />
+        </main>
+    );
+}

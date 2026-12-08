@@ -1,0 +1,48 @@
+import React, { useState } from 'react';
+import { Head } from '@inertiajs/react';
+import ForumApp from '../ForumApp.jsx';
+import { createBrowserForum } from '../browser.js';
+
+function openBrowserForum() {
+    try {
+        const service = createBrowserForum({ storage: window.localStorage });
+        return { service, threads: service.all(), error: null };
+    } catch {
+        return { service: null, threads: [], error: 'Browser storage is unavailable. Enable storage to post.' };
+    }
+}
+
+export default function {{ name }}() {
+    const [browser] = useState(openBrowserForum);
+    const [threads, setThreads] = useState(browser.threads);
+    const [error, setError] = useState(browser.error);
+
+    async function save(send) {
+        if (!browser.service) {
+            return false;
+        }
+
+        try {
+            const result = await send(browser.service);
+            setError(result.error);
+            if (result.threads) setThreads(result.threads);
+            return !result.error;
+        } catch (error) {
+            setError(error.message || 'Your post could not be saved.');
+            return false;
+        }
+    }
+
+    return (
+        <main className="px-6 py-16">
+            <Head title="{{ name }}" />
+            <ForumApp
+                forumName="{{ name }}"
+                threads={threads}
+                error={error}
+                onPost={(post) => save((service) => service.post(post))}
+                onReply={(reply) => save((service) => service.reply(reply))}
+            />
+        </main>
+    );
+}

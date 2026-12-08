@@ -34,7 +34,7 @@ class SlipstreamKitTest extends TestCase
         $this->files = new Filesystem;
         $this->workspace = sys_get_temp_dir().'/zefram-slipstream-'.Str::uuid();
         $this->files->ensureDirectoryExists($this->workspace);
-        $this->files->copyDirectory(base_path('stubs/slipstream/notes'), $this->workspace.'/stubs/slipstream/notes');
+        $this->files->copyDirectory(base_path('stubs/slipstream/forum'), $this->workspace.'/stubs/slipstream/forum');
         $this->travelTo('2026-10-11 12:00:00');
     }
 
@@ -51,33 +51,33 @@ class SlipstreamKitTest extends TestCase
 
     public function test_the_default_kit_creates_an_editable_browser_feature_and_page(): void
     {
-        $command = $this->generate(['kit' => 'notes', 'name' => 'Ideas']);
+        $command = $this->generate(['kit' => 'forum', 'name' => 'Community']);
 
         $this->assertSame(Command::SUCCESS, $command->getStatusCode());
-        $this->assertFileExists($this->workspace.'/modules/ideas/resources/js/NotesApp.jsx');
-        $this->assertFileExists($this->workspace.'/modules/ideas/resources/js/browser.js');
-        $this->assertFileExists($this->workspace.'/modules/ideas/resources/js/Pages/Ideas.jsx');
+        $this->assertFileExists($this->workspace.'/modules/community/resources/js/ForumApp.jsx');
+        $this->assertFileExists($this->workspace.'/modules/community/resources/js/browser.js');
+        $this->assertFileExists($this->workspace.'/modules/community/resources/js/Pages/Community.jsx');
         $this->assertFileDoesNotExist($this->workspace.'/bootstrap/providers.php');
         $this->assertFileDoesNotExist($this->workspace.'/composer.json');
         $this->assertDirectoryDoesNotExist($this->workspace.'/app');
         $this->assertDirectoryDoesNotExist($this->workspace.'/resources');
-        $this->assertStringContainsString('"Ideas\\\\": "modules/ideas/src/",', $command->getDisplay());
+        $this->assertStringContainsString('"Community\\\\": "modules/community/src/",', $command->getDisplay());
         $this->assertStringContainsString('Run composer dump-autoload.', $command->getDisplay());
-        $this->assertDirectoryDoesNotExist($this->workspace.'/modules/ideas/database');
-        $this->assertStringContainsString('Ideas\\Providers\\IdeasServiceProvider::class', $command->getDisplay());
+        $this->assertDirectoryDoesNotExist($this->workspace.'/modules/community/database');
+        $this->assertStringContainsString('Community\\Providers\\CommunityServiceProvider::class', $command->getDisplay());
         $this->assertStringContainsString('Run npm run build.', $command->getDisplay());
-        $this->assertStringContainsString('Visit /ideas. Notes stay in this browser.', $command->getDisplay());
+        $this->assertStringContainsString('Visit /community. Threads stay in this browser.', $command->getDisplay());
         $this->assertStringNotContainsString('Run php artisan migrate.', $command->getDisplay());
-        $this->loadModule('Ideas');
+        $this->loadModule('Community');
 
-        $this->get('/ideas')->assertOk()->assertInertia(fn (Assert $page): Assert => $page->component('ideas/Ideas', false));
-        $this->post('/ideas/notes', ['title' => 'A browser note'])->assertNotFound();
+        $this->get('/community')->assertOk()->assertInertia(fn (Assert $page): Assert => $page->component('community/Community', false));
+        $this->post('/community/threads', ['title' => 'A browser thread'])->assertNotFound();
     }
 
-    public function test_generated_jsx_compiles_and_browser_notes_use_the_module_storage_key(): void
+    public function test_generated_jsx_compiles_and_browser_threads_use_the_module_storage_key(): void
     {
-        $this->generate(['kit' => 'notes', 'name' => 'BuildIdeas']);
-        $this->generate(['kit' => 'notes', 'name' => 'ServerIdeas', '--edition' => 'php']);
+        $this->generate(['kit' => 'forum', 'name' => 'BuildLounge']);
+        $this->generate(['kit' => 'forum', 'name' => 'ServerLounge', '--edition' => 'php']);
         $this->files->ensureDirectoryExists($this->workspace.'/resources/js/Components');
         $this->files->copy(base_path('resources/js/Components/Slipstream.jsx'), $this->workspace.'/resources/js/Components/Slipstream.jsx');
         $this->files->copyDirectory(base_path('packages/zefram-js'), $this->workspace.'/packages/zefram-js');
@@ -96,8 +96,8 @@ await build({
         write: false,
         lib: {
             entry: [
-                directory + '/modules/build-ideas/resources/js/Pages/BuildIdeas.jsx',
-                directory + '/modules/server-ideas/resources/js/Pages/ServerIdeas.jsx',
+                directory + '/modules/build-lounge/resources/js/Pages/BuildLounge.jsx',
+                directory + '/modules/server-lounge/resources/js/Pages/ServerLounge.jsx',
             ],
             formats: ['es'],
         },
@@ -105,31 +105,25 @@ await build({
     },
 });
 
-const { createBrowserNotes } = await import(pathToFileURL(directory + '/modules/build-ideas/resources/js/browser.js'));
+const { createBrowserForum } = await import(pathToFileURL(directory + '/modules/build-lounge/resources/js/browser.js'));
 
 const values = new Map();
 const storage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
-const service = createBrowserNotes({ storage });
-assert.deepEqual(service.all(), []);
-const valid = await service.save('  Keep this idea  ');
-assert.equal(valid.error, null);
-assert.equal(valid.notes[0].title, 'Keep this idea');
-assert.ok(values.has('zefram.modules.build-ideas.notes'));
-assert.equal(createBrowserNotes({ storage }).all()[0].title, 'Keep this idea');
-const invalid = await service.save('   ');
-assert.equal(invalid.error, 'Title is required.');
-assert.equal(service.all().length, 1);
-const independent = createBrowserNotes({ storage, key: 'another.module.notes' });
-assert.deepEqual(independent.all(), []);
-const blockedRead = createBrowserNotes({ storage: { getItem() { throw new Error('Storage blocked'); }, setItem() {} } });
-const readError = await blockedRead.save('An idea');
-assert.equal(readError.error, 'Storage blocked');
-assert.deepEqual(readError.notes, []);
-const blockedWrite = createBrowserNotes({ storage: { getItem: (key) => storage.getItem(key), setItem() { throw new Error('Storage full'); } } });
-const existing = blockedWrite.all();
-const writeError = await blockedWrite.save('Another idea');
-assert.equal(writeError.error, 'Storage full');
-assert.deepEqual(writeError.notes, existing);
+const forum = createBrowserForum({ storage });
+assert.deepEqual(forum.all(), []);
+const started = await forum.post({ title: '  Opening night  ', body: 'Who is coming?', author: 'Ada' });
+assert.equal(started.error, null);
+assert.equal(started.threads[0].title, 'Opening night');
+const commented = await forum.reply({ threadId: started.threads[0].id, body: 'Me!', author: 'Grace' });
+const replied = await forum.reply({ threadId: started.threads[0].id, parentId: commented.threads[0].comments[0].id, body: 'Great', author: 'Ada' });
+assert.equal(replied.threads[0].comments[0].replies[0].body, 'Great');
+assert.ok(values.has('zefram.modules.build-lounge.forum'));
+assert.equal(createBrowserForum({ storage }).all()[0].commentCount, 2);
+assert.deepEqual(await forum.post({ title: '   ', body: 'Body', author: 'Ada' }), { error: 'Title is required.' });
+assert.equal(forum.all().length, 1);
+assert.deepEqual(createBrowserForum({ storage, key: 'another.module.forum' }).all(), []);
+const blockedWrite = createBrowserForum({ storage: { getItem: (key) => storage.getItem(key), setItem() { throw new Error('Storage full'); } } });
+await assert.rejects(blockedWrite.post({ title: 'Another', body: 'Body', author: 'Ada' }), /Storage full/);
 JS,
             $this->workspace,
         ], base_path());
@@ -139,61 +133,100 @@ JS,
         $this->assertSame(0, $process->getExitCode(), $process->getErrorOutput());
     }
 
-    public function test_a_php_kit_registers_its_migration_and_saves_only_the_visitors_notes(): void
+    public function test_a_php_kit_registers_its_migration_and_shares_threads_with_nested_replies(): void
     {
-        $command = $this->generate(['kit' => 'notes', 'name' => 'ResearchIdeas', '--edition' => 'php']);
-        $this->preparePhpModule('ResearchIdeas');
+        $command = $this->generate(['kit' => 'forum', 'name' => 'ResearchLounge', '--edition' => 'php']);
+        $this->preparePhpModule('ResearchLounge');
         $sessionId = str_repeat('a', 40);
         $this->withCookie(config('session.cookie'), str_repeat('b', 40));
-        $this->post('/research-ideas/notes', ['title' => 'Another visitor'])->assertRedirect('/research-ideas');
+        $this->post('/research-lounge/threads', ['author' => 'Grace', 'title' => 'Another visitor', 'body' => 'Hello'])->assertRedirect('/research-lounge');
         $this->withCookie(config('session.cookie'), $sessionId);
 
-        $response = $this->post('/research-ideas/notes', [
+        $response = $this->post('/research-lounge/threads', [
+            'author' => '  Ada  ',
             'title' => '  My research  ',
+            'body' => 'Findings inside.',
             'session_id' => str_repeat('c', 40),
         ]);
+        $thread = DB::table('research_lounge_threads')->where('title', 'My research')->sole();
+        $this->post('/research-lounge/threads/'.$thread->id.'/comments', ['author' => 'Ada', 'body' => 'A comment'])->assertRedirect('/research-lounge');
+        $comment = DB::table('research_lounge_comments')->sole();
+        $this->post('/research-lounge/threads/'.$thread->id.'/comments', ['author' => 'Ada', 'body' => 'A reply', 'parent_id' => $comment->id])
+            ->assertRedirect('/research-lounge')
+            ->assertSessionHasNoErrors();
 
-        $response->assertRedirect('/research-ideas')->assertSessionHasNoErrors();
+        $response->assertRedirect('/research-lounge')->assertSessionHasNoErrors();
         $this->assertSame(Command::SUCCESS, $command->getStatusCode());
         $this->assertStringContainsString('Run php artisan migrate.', $command->getDisplay());
-        $this->assertDatabaseHas('research_ideas_notes', ['title' => 'My research', 'session_id' => $sessionId]);
-        $this->assertDatabaseCount('research_ideas_notes', 2);
-        $this->get('/research-ideas')->assertOk()->assertInertia(fn (Assert $page): Assert => $page
-            ->component('research-ideas/ResearchIdeas', false)
-            ->has('notes', 1)
-            ->where('notes.0.title', 'My research')
-            ->where('notes.0.createdAt', '2026-10-11T12:00:00.000000Z')
-            ->missing('notes.0.session_id')
-            ->where('storeUrl', route('research-ideas.notes.store'))
+        $this->assertSame($sessionId, $thread->session_id);
+        $this->assertDatabaseCount('research_lounge_threads', 2);
+        $this->get('/research-lounge')->assertOk()->assertInertia(fn (Assert $page): Assert => $page
+            ->component('research-lounge/ResearchLounge', false)
+            ->has('threads', 2)
+            ->where('threads.0.title', 'My research')
+            ->where('threads.0.author', 'Ada')
+            ->where('threads.0.mine', true)
+            ->where('threads.0.commentCount', 2)
+            ->where('threads.0.comments.0.replies.0.body', 'A reply')
+            ->where('threads.0.createdAt', '2026-10-11T12:00:00.000000Z')
+            ->missing('threads.0.session_id')
+            ->where('threads.1.title', 'Another visitor')
+            ->where('threads.1.mine', false)
+            ->where('threadsUrl', route('research-lounge.threads.store'))
         );
     }
 
-    #[DataProvider('invalidTitles')]
-    public function test_generated_php_notes_reject_invalid_titles_without_saving(
+    public function test_generated_php_forums_stop_replies_at_the_maximum_depth(): void
+    {
+        $this->generate(['kit' => 'forum', 'name' => 'DeepLounge', '--edition' => 'php']);
+        $this->preparePhpModule('DeepLounge');
+        $this->post('/deep-lounge/threads', ['author' => 'Ada', 'title' => 'Deep', 'body' => 'Dive in.']);
+        $threadId = DB::table('deep_lounge_threads')->value('id');
+        $parentId = null;
+
+        for ($depth = 0; $depth <= 3; $depth++) {
+            $this->post('/deep-lounge/threads/'.$threadId.'/comments', ['author' => 'Ada', 'body' => 'Depth '.$depth, 'parent_id' => $parentId])
+                ->assertSessionHasNoErrors();
+            $parentId = DB::table('deep_lounge_comments')->where('body', 'Depth '.$depth)->value('id');
+        }
+
+        $response = $this->from('/deep-lounge')->post('/deep-lounge/threads/'.$threadId.'/comments', [
+            'author' => 'Ada', 'body' => 'Too deep', 'parent_id' => $parentId,
+        ]);
+
+        $response->assertRedirect('/deep-lounge')->assertSessionHasErrors(['parent_id']);
+        $this->assertDatabaseCount('deep_lounge_comments', 4);
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    #[DataProvider('invalidThreads')]
+    public function test_generated_php_forums_reject_invalid_threads_without_saving(
         string $name,
         string $slug,
         string $table,
         array $payload,
         string $message,
     ): void {
-        $this->generate(['kit' => 'notes', 'name' => $name, '--edition' => 'php']);
+        $this->generate(['kit' => 'forum', 'name' => $name, '--edition' => 'php']);
         $this->preparePhpModule($name);
 
-        $response = $this->from('/'.$slug)->post('/'.$slug.'/notes', $payload);
+        $response = $this->from('/'.$slug)->post('/'.$slug.'/threads', ['author' => 'Ada', 'body' => 'A post', ...$payload]);
 
         $response->assertRedirect('/'.$slug)->assertSessionHasErrors(['title' => $message]);
         $this->assertDatabaseEmpty($table);
     }
 
-    public function test_generated_php_notes_accept_the_200_character_boundary(): void
+    public function test_generated_php_forums_accept_the_120_character_title_boundary(): void
     {
-        $this->generate(['kit' => 'notes', 'name' => 'BoundaryIdeas', '--edition' => 'php']);
-        $this->preparePhpModule('BoundaryIdeas');
+        $this->generate(['kit' => 'forum', 'name' => 'BoundaryLounge', '--edition' => 'php']);
+        $this->preparePhpModule('BoundaryLounge');
 
-        $response = $this->post('/boundary-ideas/notes', ['title' => str_repeat('a', 200)]);
+        $response = $this->post('/boundary-lounge/threads', ['author' => 'Ada', 'title' => str_repeat('a', 120), 'body' => 'A post']);
 
-        $response->assertRedirect('/boundary-ideas')->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('boundary_ideas_notes', ['title' => str_repeat('a', 200)]);
+        $response->assertRedirect('/boundary-lounge')->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('boundary_lounge_threads', ['title' => str_repeat('a', 120)]);
     }
 
     #[DataProvider('invalidArguments')]
@@ -214,11 +247,11 @@ JS,
         $this->files->ensureDirectoryExists(dirname($path));
         $this->files->put($path, 'My hand-written page');
 
-        $command = $this->generate(['kit' => 'notes', 'name' => 'Ideas']);
+        $command = $this->generate(['kit' => 'forum', 'name' => 'Ideas']);
 
         $this->assertSame(Command::FAILURE, $command->getStatusCode());
         $this->assertSame('My hand-written page', $this->files->get($path));
-        $this->assertFileDoesNotExist($this->workspace.'/modules/ideas/resources/js/NotesApp.jsx');
+        $this->assertFileDoesNotExist($this->workspace.'/modules/ideas/resources/js/ForumApp.jsx');
         $this->assertFileDoesNotExist($this->workspace.'/modules/ideas/src/Providers/IdeasServiceProvider.php');
         $this->assertStringContainsString('No files were written.', $command->getDisplay());
     }
@@ -229,7 +262,7 @@ JS,
         $this->files->ensureDirectoryExists(dirname($path));
         $this->files->put($path, 'My existing provider');
 
-        $command = $this->generate(['kit' => 'notes', 'name' => 'IDEAS']);
+        $command = $this->generate(['kit' => 'forum', 'name' => 'IDEAS']);
 
         $this->assertSame(Command::FAILURE, $command->getStatusCode());
         $this->assertSame('My existing provider', $this->files->get($path));
@@ -242,7 +275,7 @@ JS,
     {
         $this->files->put($this->workspace.'/modules', 'An existing file');
 
-        $command = $this->generate(['kit' => 'notes', 'name' => 'Ideas']);
+        $command = $this->generate(['kit' => 'forum', 'name' => 'Ideas']);
 
         $this->assertSame(Command::FAILURE, $command->getStatusCode());
         $this->assertSame('An existing file', $this->files->get($this->workspace.'/modules'));
@@ -253,7 +286,7 @@ JS,
     {
         $this->files->ensureDirectoryExists($this->workspace.'/modules/IDEAS');
 
-        $command = $this->generate(['kit' => 'notes', 'name' => 'Ideas']);
+        $command = $this->generate(['kit' => 'forum', 'name' => 'Ideas']);
 
         $this->assertSame(Command::FAILURE, $command->getStatusCode());
         $this->assertDirectoryDoesNotExist($this->workspace.'/modules/ideas');
@@ -266,7 +299,7 @@ JS,
         $this->files->ensureDirectoryExists($outside);
         symlink($outside, $this->workspace.'/modules');
 
-        $command = $this->generate(['kit' => 'notes', 'name' => 'Ideas']);
+        $command = $this->generate(['kit' => 'forum', 'name' => 'Ideas']);
 
         $this->assertSame(Command::FAILURE, $command->getStatusCode());
         $this->assertSame([], $this->files->allFiles($outside));
@@ -276,13 +309,13 @@ JS,
     /**
      * @return array<string, array{string, string, string, array<string, mixed>, string}>
      */
-    public static function invalidTitles(): array
+    public static function invalidThreads(): array
     {
         return [
-            'missing' => ['MissingIdeas', 'missing-ideas', 'missing_ideas_notes', [], 'Give your note a title.'],
-            'blank' => ['BlankIdeas', 'blank-ideas', 'blank_ideas_notes', ['title' => '   '], 'Give your note a title.'],
-            'non-text' => ['NontextIdeas', 'nontext-ideas', 'nontext_ideas_notes', ['title' => ['invalid']], 'Your note title must be text.'],
-            'too long' => ['LongIdeas', 'long-ideas', 'long_ideas_notes', ['title' => str_repeat('a', 201)], 'Keep your note title to 200 characters or fewer.'],
+            'missing' => ['MissingLounge', 'missing-lounge', 'missing_lounge_threads', [], 'Give your thread a title.'],
+            'blank' => ['BlankLounge', 'blank-lounge', 'blank_lounge_threads', ['title' => '   '], 'Give your thread a title.'],
+            'non-text' => ['NontextLounge', 'nontext-lounge', 'nontext_lounge_threads', ['title' => ['invalid']], 'Your thread title must be text.'],
+            'too long' => ['LongLounge', 'long-lounge', 'long_lounge_threads', ['title' => str_repeat('a', 121)], 'Keep your thread title to 120 characters or fewer.'],
         ];
     }
 
@@ -293,16 +326,16 @@ JS,
     {
         return [
             'unknown kit' => [['kit' => 'chat', 'name' => 'Ideas'], 'Unknown kit.'],
-            'unknown edition' => [['kit' => 'notes', 'name' => 'Ideas', '--edition' => 'go'], 'Choose --edition=js or --edition=php.'],
-            'traversal' => [['kit' => 'notes', 'name' => '../Ideas'], 'Use a PascalCase module name'],
-            'namespace' => [['kit' => 'notes', 'name' => 'App\\Ideas'], 'Use a PascalCase module name'],
-            'lowercase' => [['kit' => 'notes', 'name' => 'ideas'], 'Use a PascalCase module name'],
-            'reserved App namespace' => [['kit' => 'notes', 'name' => 'App'], 'reserved PHP namespaces'],
-            'reserved case-insensitive App namespace' => [['kit' => 'notes', 'name' => 'APP'], 'reserved PHP namespaces'],
-            'reserved Database namespace' => [['kit' => 'notes', 'name' => 'Database'], 'reserved PHP namespaces'],
-            'reserved Tests namespace' => [['kit' => 'notes', 'name' => 'Tests'], 'reserved PHP namespaces'],
-            'trailing newline' => [['kit' => 'notes', 'name' => "Ideas\n"], 'Use a PascalCase module name'],
-            'code injection' => [['kit' => 'notes', 'name' => "Ideas';exit;"], 'Use a PascalCase module name'],
+            'unknown edition' => [['kit' => 'forum', 'name' => 'Community', '--edition' => 'go'], 'Choose --edition=js or --edition=php.'],
+            'traversal' => [['kit' => 'forum', 'name' => '../Ideas'], 'Use a PascalCase module name'],
+            'namespace' => [['kit' => 'forum', 'name' => 'App\\Ideas'], 'Use a PascalCase module name'],
+            'lowercase' => [['kit' => 'forum', 'name' => 'ideas'], 'Use a PascalCase module name'],
+            'reserved App namespace' => [['kit' => 'forum', 'name' => 'App'], 'reserved PHP namespaces'],
+            'reserved case-insensitive App namespace' => [['kit' => 'forum', 'name' => 'APP'], 'reserved PHP namespaces'],
+            'reserved Database namespace' => [['kit' => 'forum', 'name' => 'Database'], 'reserved PHP namespaces'],
+            'reserved Tests namespace' => [['kit' => 'forum', 'name' => 'Tests'], 'reserved PHP namespaces'],
+            'trailing newline' => [['kit' => 'forum', 'name' => "Ideas\n"], 'Use a PascalCase module name'],
+            'code injection' => [['kit' => 'forum', 'name' => "Ideas';exit;"], 'Use a PascalCase module name'],
         ];
     }
 

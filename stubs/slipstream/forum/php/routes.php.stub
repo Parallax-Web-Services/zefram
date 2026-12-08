@@ -1,0 +1,10 @@
+<?php
+
+use {{ name }}\Http\Controllers\ForumController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('web')->group(function (): void {
+    Route::get('/{{ slug }}', [ForumController::class, 'index'])->name('{{ slug }}.index');
+    Route::post('/{{ slug }}/threads', [ForumController::class, 'storeThread'])->name('{{ slug }}.threads.store');
+    Route::post('/{{ slug }}/threads/{thread}/comments', [ForumController::class, 'storeComment'])->name('{{ slug }}.comments.store');
+});

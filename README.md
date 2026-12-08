@@ -18,12 +18,12 @@ Jump start your web development journey with a familiar foundation, editable mod
 
 The current MVP includes:
 
-- **LARAVEL 13** with **INERTIA 3**, **REACT 19**, **TAILWIND 4**, and **VITE 8**.
-- **Maiden Voyage**: a guided Notes application with editable code and a live preview. Name your app, connect its Save button, and display saved notes.
-- **JS and PHP editions**: browser storage for the JS edition, or session-scoped database storage for the PHP edition.
-- **A reusable Notes module**: its PHP source, routes, database files, and React screen live together in `modules/notes`, with its own `Notes\` namespace.
+- **LARAVEL 13** with **INERTIA 3**, **REACT 19**, **TAILWIND 4**, and **VITE+** (VITE 8).
+- **Maiden Voyage**: build a forum with editable code and a live preview. Name it, connect the form that starts a thread, and render replies inside replies with a recursive component.
+- **JS and PHP editions**: browser storage for the JS edition, or shared database storage for the PHP edition.
+- **A reusable Forum module**: threads, comments, and nested replies. Its PHP source, routes, database files, and React screen live together in `modules/forum`, with its own `Forum\` namespace.
 - **SLIPSTREAM CLI**: included by default through `parallax/cli`; use the project command to scaffold editable kits.
-- **SLIPSTREAM kits**: copy the Notes feature into your own module, then edit the generated files.
+- **SLIPSTREAM kits**: copy the Forum feature into your own module, then edit the generated files.
 - **Local documentation** for getting started, modules, and kits.
 - **LARAVEL BOOST** for working with AI coding agents.
 
@@ -48,9 +48,9 @@ npm run build
 npm run serve:js
 ```
 
-Open the address printed by the server, usually [http://127.0.0.1:4173](http://127.0.0.1:4173). Start Maiden Voyage and save your first note.
+Open the address printed by the server, usually [http://127.0.0.1:4173](http://127.0.0.1:4173). Start Maiden Voyage and post your first thread.
 
-Notes stay in the same browser and site using browser storage. This preview does not provide the PHP edition or serve generated module routes.
+Threads stay in the same browser and site using browser storage. This preview does not provide the PHP edition or serve generated module routes.
 
 ### Run the full application
 
@@ -73,7 +73,7 @@ The setup script installs PHP and frontend dependencies, creates `.env` when mis
 
 SLIPSTREAM CLI is installed by default through `parallax/cli`. On Linux or WSL, run the PATH command from your project directory once per shell to select this checkout’s `slipstream` executable. You can also invoke `./slipstream` directly from the checkout. ARTISAN remains available for ordinary LARAVEL commands.
 
-Open the address printed by ARTISAN, usually [http://127.0.0.1:8000](http://127.0.0.1:8000). Choose JS or PHP in Maiden Voyage. The PHP edition saves notes in the database for the current browser session.
+Open the address printed by ARTISAN, usually [http://127.0.0.1:8000](http://127.0.0.1:8000). Choose JS or PHP in Maiden Voyage. The PHP edition saves threads and comments in the database, shared by everyone using the app.
 
 For ongoing development, use:
 
@@ -106,14 +106,14 @@ On the LARAVEL server:
 | Path | What you’ll find |
 | --- | --- |
 | `/` | Maiden Voyage |
-| `/notes` | The Notes application |
+| `/forum` | The Forum application |
 | `/docs/getting-started` | Setup and your first app |
 | `/docs/modules` | Module structure and reuse |
 | `/docs/slipstream-kits` | Generating and customizing a kit |
 
 ## Make your first module
 
-The first SLIPSTREAM kit is Notes. Run the generator from the full ZEFRAM application with PHP 8.4 or newer, including for the JS edition.
+The first SLIPSTREAM kit is Forum. Run the generator from the full ZEFRAM application with PHP 8.4 or newer, including for the JS edition.
 
 On Linux or WSL, select this project’s CLI once per shell from the project directory:
 
@@ -124,27 +124,27 @@ export PATH="$PWD:$PATH"
 For browser storage:
 
 ```sh
-slipstream kit notes Ideas --edition=js
+slipstream kit forum Community --edition=js
 ```
 
 For database storage, use the PHP edition instead:
 
 ```sh
-slipstream kit notes Ideas --edition=php
+slipstream kit forum Community --edition=php
 ```
 
 Choose one edition for a given module name. The generator refuses existing module names and files.
 
-The kit lives in `modules/ideas`. Add this mapping inside `autoload.psr-4` in `composer.json`, keeping the existing mappings and valid JSON commas:
+The kit lives in `modules/community`. Add this mapping inside `autoload.psr-4` in `composer.json`, keeping the existing mappings and valid JSON commas:
 
 ```json
-"Ideas\\": "modules/ideas/src/",
+"Community\\": "modules/community/src/",
 ```
 
 Add this entry to the existing array in `bootstrap/providers.php`, keeping the other providers:
 
 ```php
-Ideas\Providers\IdeasServiceProvider::class,
+Community\Providers\CommunityServiceProvider::class,
 ```
 
 Refresh Composer's autoload files after adding both entries:
@@ -165,9 +165,9 @@ Rebuild the frontend:
 npm run build
 ```
 
-With your LARAVEL server running, visit `/ideas`. Start editing `modules/ideas/resources/js/NotesApp.jsx`; the generated module’s source is yours to change.
+With your LARAVEL server running, visit `/community`. Start editing `modules/community/resources/js/ForumApp.jsx`; the generated module’s source is yours to change.
 
-Maiden Voyage edits are not transferred automatically into a generated kit. Download your edited component from the tour, then use its contents to replace `modules/ideas/resources/js/NotesApp.jsx` before building if you want to carry those changes over.
+Maiden Voyage edits are not transferred automatically into a generated kit. Download your edited component from the tour, then use its contents to replace `modules/community/resources/js/ForumApp.jsx` before building if you want to carry those changes over.
 
 ## One connected development cycle
 

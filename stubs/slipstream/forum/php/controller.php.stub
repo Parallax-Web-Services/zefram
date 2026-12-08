@@ -1,0 +1,38 @@
+<?php
+
+namespace {{ name }}\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use {{ name }}\Forum;
+use {{ name }}\Http\Requests\StoreCommentRequest;
+use {{ name }}\Http\Requests\StoreThreadRequest;
+use {{ name }}\Models\Thread;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class ForumController extends Controller
+{
+    public function index(Request $request, Forum $forum): Response
+    {
+        return Inertia::render('{{ slug }}/{{ name }}', [
+            'threads' => $forum->threads($request->session()->getId()),
+            'threadsUrl' => route('{{ slug }}.threads.store'),
+        ]);
+    }
+
+    public function storeThread(StoreThreadRequest $request, Forum $forum): RedirectResponse
+    {
+        $forum->startThread($request->session()->getId(), $request->validated());
+
+        return to_route('{{ slug }}.index');
+    }
+
+    public function storeComment(StoreCommentRequest $request, Thread $thread, Forum $forum): RedirectResponse
+    {
+        $forum->comment($thread, $request->session()->getId(), $request->validated());
+
+        return to_route('{{ slug }}.index');
+    }
+}

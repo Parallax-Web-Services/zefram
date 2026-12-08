@@ -32,6 +32,19 @@ export function Input({ className, ...props }) {
     );
 }
 
+export function Textarea({ className, rows = 4, ...props }) {
+    return (
+        <textarea
+            rows={rows}
+            className={joinClasses(
+                'w-full resize-y rounded-md border border-brand-border/50 bg-surface px-3.5 py-3 text-sm leading-6 text-ink outline-none placeholder:text-dim focus:border-brand focus:ring-2 focus:ring-brand/20',
+                className,
+            )}
+            {...props}
+        />
+    );
+}
+
 export function Card({ children, className, ...props }) {
     return (
         <section className={joinClasses('rounded-lg border border-brand-border/40 bg-surface-raised p-5', className)} {...props}>

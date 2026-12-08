@@ -10,12 +10,12 @@ class DocsController extends Controller
 {
     public function show(Request $request, string $section = 'getting-started'): Response
     {
-        $moduleName = $request->query('name', 'Ideas');
+        $moduleName = $request->query('name', 'Community');
 
         return Inertia::render('Docs', [
             'section' => $section,
             'edition' => $request->query('edition') === 'php' ? 'php' : 'js',
-            'moduleName' => is_string($moduleName) ? $moduleName : 'Ideas',
+            'moduleName' => is_string($moduleName) ? $moduleName : 'Community',
         ]);
     }
 }

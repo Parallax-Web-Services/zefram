@@ -6,11 +6,26 @@ import * as Slipstream from './Components/Slipstream';
 const root = createRoot(document.getElementById('root'));
 let Component = null;
 let generation = 0;
-let notes = [];
+let threads = [];
 let error = null;
 
 function report(type, details = {}) {
     window.parent.postMessage({ type, ...details }, '*');
+}
+
+/**
+ * Copy only the named fields that can cross postMessage, so a mistyped value
+ * reaches validation instead of failing to send.
+ */
+function fieldsOf(value, names) {
+    return Object.fromEntries(names.map((name) => {
+        const field = value?.[name];
+        return [name, ['string', 'number'].includes(typeof field) || field === null ? field : undefined];
+    }));
+}
+
+function commentsIn(comments) {
+    return (Array.isArray(comments) ? comments : []).flatMap((comment) => [comment, ...commentsIn(comment.replies)]);
 }
 
 class PreviewBoundary extends React.Component {
@@ -35,23 +50,44 @@ class PreviewBoundary extends React.Component {
     }
 }
 
+function reportRendered() {
+    const count = document.querySelector('[data-voyage-count]');
+    const threadCount = count ? Number(count.dataset.voyageCount) : null;
+    const comments = threads.flatMap((thread) => commentsIn(thread?.comments));
+    const visibleCommentIds = Array.from(document.querySelectorAll('[data-voyage-comment]'))
+        .filter((element) => comments.some((comment) => (
+            String(comment.id) === element.dataset.voyageComment
+            && element.textContent.includes(comment.body)
+        )))
+        .map((element) => element.dataset.voyageComment);
+
+    report('voyage:rendered', {
+        title: document.querySelector('h1')?.textContent.trim() ?? '',
+        threadCount: Number.isFinite(threadCount) ? threadCount : null,
+        visibleCommentIds,
+    });
+}
+
+/**
+ * Report what the page shows after each change, including changes made by the
+ * App's own state, such as opening a thread.
+ */
 function Rendered() {
     React.useEffect(() => {
-        const count = document.querySelector('[data-voyage-count]');
-        const savedCount = count ? Number(count.dataset.voyageCount) : null;
-        const visibleNoteIds = Array.from(
-            document.querySelectorAll('[data-voyage-notes] [data-voyage-note]'),
-        ).filter((element) => notes.some((note) => (
-            String(note.id) === element.dataset.voyageNote
-            && element.textContent.includes(note.title)
-        ))).map((element) => element.dataset.voyageNote);
-
-        report('voyage:rendered', {
-            title: document.querySelector('h1')?.textContent.trim() ?? '',
-            savedCount: Number.isFinite(savedCount) ? savedCount : null,
-            visibleNoteIds,
+        let frame = null;
+        const observer = new MutationObserver(() => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(reportRendered);
         });
-    }, [generation, notes, error]);
+
+        reportRendered();
+        observer.observe(document.getElementById('root'), { childList: true, subtree: true, characterData: true });
+
+        return () => {
+            observer.disconnect();
+            cancelAnimationFrame(frame);
+        };
+    }, []);
 
     return null;
 }
@@ -64,9 +100,10 @@ function render() {
     root.render(
         <PreviewBoundary key={generation}>
             <Component
-                notes={notes}
+                threads={threads}
                 error={error}
-                onSave={(title) => report('voyage:note', { title })}
+                onPost={(post) => report('voyage:post', { post: fieldsOf(post, ['title', 'body', 'author']) })}
+                onReply={(reply) => report('voyage:reply', { reply: fieldsOf(reply, ['threadId', 'parentId', 'body', 'author']) })}
             />
             <Rendered />
         </PreviewBoundary>,
@@ -80,8 +117,8 @@ window.addEventListener('message', (event) => {
 
     const message = event.data;
 
-    if (message?.type === 'voyage:notes') {
-        notes = Array.isArray(message.notes) ? message.notes : [];
+    if (message?.type === 'voyage:threads') {
+        threads = Array.isArray(message.threads) ? message.threads : [];
         error = message.error ?? null;
         render();
         return;
@@ -105,12 +142,12 @@ window.addEventListener('message', (event) => {
         )(React, Slipstream);
 
         if (!nextComponent) {
-            throw new Error('Define function App({ notes, onSave, error }) to render your page.');
+            throw new Error('Define function App({ threads, onPost, onReply, error }) to render your forum.');
         }
 
         Component = nextComponent;
         generation += 1;
-        notes = Array.isArray(message.notes) ? message.notes : [];
+        threads = Array.isArray(message.threads) ? message.threads : [];
         error = message.error ?? null;
         render();
     } catch (error) {

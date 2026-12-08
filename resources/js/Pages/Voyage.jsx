@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import { createBrowserNotes } from '../../../modules/notes/resources/js/browser.js';
+import { createBrowserForum } from '../../../modules/forum/resources/js/browser.js';
 import { Button, Input } from '../Components/Slipstream.jsx';
 import { createKitPlan, docsUrl } from '../slipstream-kit.js';
 import kitSource from '../Components/Slipstream.jsx?raw';
 import zeframLockup from '../../images/zefram-lockup.png';
-import { missions, starterSource, tourVersion } from '../voyage-sample.js';
+import { missions, replyIds, starterName, starterSource, tourVersion } from '../voyage-sample.js';
 
 function Icon({ name, className = 'h-4 w-4' }) {
     const paths = {
@@ -19,9 +19,12 @@ function Icon({ name, className = 'h-4 w-4' }) {
     return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">{paths[name]}</svg>;
 }
 
+const draftKey = (edition) => `zefram.voyage.forum.${edition}`;
+const firstError = (errors, fallback) => Object.values(errors ?? {})[0] || fallback;
+
 function readVoyage(edition) {
     try {
-        const saved = JSON.parse(localStorage.getItem(`zefram.voyage.${edition}`) || 'null');
+        const saved = JSON.parse(localStorage.getItem(draftKey(edition)) || 'null');
         const hasDraft = typeof saved?.source === 'string';
         const version = hasDraft ? (Number.isInteger(saved.tourVersion) ? saved.tourVersion : 1) : tourVersion;
         return {
@@ -39,18 +42,18 @@ function readVoyage(edition) {
 
 function createBrowserService() {
     try {
-        const service = createBrowserNotes({ storage: window.localStorage, key: 'zefram.voyage.notes' });
-        return { save: service.save, notes: service.all(), error: null };
+        const service = createBrowserForum({ storage: window.localStorage, key: 'zefram.voyage.forum' });
+        return { service, threads: service.all(), error: null };
     } catch {
-        return { save: null, notes: [], error: 'Your browser could not open local storage. Allow site storage to save notes.' };
+        return { service: null, threads: [], error: 'Your browser could not open local storage. Allow site storage to post.' };
     }
 }
 
-export default function Voyage({ edition = 'js', notes = [], standalone = false }) {
+export default function Voyage({ edition = 'js', threads = [], standalone = false }) {
     const [voyage, setVoyage] = useState(() => readVoyage(edition));
-    const [moduleName, setModuleName] = useState('Ideas');
+    const [moduleName, setModuleName] = useState('Community');
     const [browserService] = useState(createBrowserService);
-    const [browserNotes, setBrowserNotes] = useState(browserService.notes);
+    const [browserThreads, setBrowserThreads] = useState(browserService.threads);
     const [activeMission, setActiveMission] = useState(0);
     const [showHint, setShowHint] = useState(false);
     const [findStatus, setFindStatus] = useState(null);
@@ -66,13 +69,13 @@ export default function Voyage({ edition = 'js', notes = [], standalone = false 
     const lineNumbersRef = useRef(null);
     const contextRef = useRef(null);
     const lastSourceSentRef = useRef(null);
-    const pendingSaveRef = useRef(null);
-    const currentNotes = edition === 'php' ? notes : browserNotes;
+    const pendingPostRef = useRef(null);
+    const currentThreads = edition === 'php' ? threads : browserThreads;
     const currentMission = missions[activeMission];
     const completedCount = voyage.completed.length;
     const isRevisedTour = voyage.tourVersion === tourVersion;
     const kitPlan = createKitPlan(moduleName, edition);
-    contextRef.current = { edition, source: voyage.source, notes: currentNotes, error: formError };
+    contextRef.current = { edition, source: voyage.source, threads: currentThreads, error: formError };
 
     const sendToPreview = useCallback((message) => {
         iframeRef.current?.contentWindow?.postMessage(message, '*');
@@ -99,14 +102,14 @@ export default function Voyage({ edition = 'js', notes = [], standalone = false 
             setActiveMission(0);
             setShowHint(false);
             setFindStatus(null);
-            pendingSaveRef.current = null;
+            pendingPostRef.current = null;
         }
     }, [edition, voyage.edition]);
 
     useEffect(() => {
         if (voyage.edition !== edition) return;
         try {
-            localStorage.setItem(`zefram.voyage.${edition}`, JSON.stringify(voyage));
+            localStorage.setItem(draftKey(edition), JSON.stringify(voyage));
             setDraftError(null);
         } catch {
             setDraftError('Browser storage is unavailable. Download your draft to keep it.');
@@ -122,8 +125,8 @@ export default function Voyage({ edition = 'js', notes = [], standalone = false 
     }, [edition, voyage.edition, voyage.source, previewReady, sendSourceToPreview]);
 
     useEffect(() => {
-        if (previewReady) sendToPreview({ type: 'voyage:notes', notes: currentNotes, error: formError });
-    }, [currentNotes, formError, previewReady, sendToPreview]);
+        if (previewReady) sendToPreview({ type: 'voyage:threads', threads: currentThreads, error: formError });
+    }, [currentThreads, formError, previewReady, sendToPreview]);
 
     useEffect(() => {
         const receiveMessage = async (event) => {
@@ -139,50 +142,57 @@ export default function Voyage({ edition = 'js', notes = [], standalone = false 
             } else if (message.type === 'voyage:rendered') {
                 setPreviewState('Preview is live');
                 setPreviewError(null);
-                if (typeof message.title === 'string' && message.title.trim() && message.title.trim() !== 'My notes') completeMission('name');
-                const pendingSave = pendingSaveRef.current;
-                if (pendingSave?.edition === edition && Number.isInteger(message.savedCount) && message.savedCount >= pendingSave.expectedCount) {
-                    completeMission('save');
-                    pendingSaveRef.current = null;
+                if (typeof message.title === 'string' && message.title.trim() && message.title.trim() !== starterName) completeMission('name');
+                const pendingPost = pendingPostRef.current;
+                if (pendingPost?.edition === edition && Number.isInteger(message.threadCount) && message.threadCount >= pendingPost.expectedCount) {
+                    completeMission('post');
+                    pendingPostRef.current = null;
                 }
-                const persistedNotes = pendingSave?.edition === edition ? pendingSave.notes : contextRef.current.notes;
-                const visibleIds = Array.isArray(message.visibleNoteIds) ? message.visibleNoteIds.map(String) : [];
-                if (persistedNotes.some((note) => visibleIds.includes(String(note.id)))) completeMission('render');
-            } else if (message.type === 'voyage:note') {
-                const previousCount = contextRef.current.notes.length;
+                const visibleIds = Array.isArray(message.visibleCommentIds) ? message.visibleCommentIds.map(String) : [];
+                if (replyIds(contextRef.current.threads).some((id) => visibleIds.includes(id))) completeMission('replies');
+            } else if (message.type === 'voyage:post' || message.type === 'voyage:reply') {
+                const isPost = message.type === 'voyage:post';
+                const previousCount = contextRef.current.threads.length;
+                const saved = (savedThreads) => {
+                    if (isPost && savedThreads.length > previousCount) pendingPostRef.current = { edition, expectedCount: savedThreads.length };
+                    setFormError(null);
+                };
                 if (edition === 'js') {
-                    if (!browserService.save) {
+                    if (!browserService.service) {
                         setFormError(browserService.error);
                         return;
                     }
                     try {
-                        const result = await browserService.save(message.title);
+                        const result = isPost
+                            ? await browserService.service.post(message.post)
+                            : await browserService.service.reply(message.reply);
                         if (result.error) {
                             setFormError(result.error);
-                        } else if (result.notes) {
-                            if (result.notes.length > previousCount) pendingSaveRef.current = { edition, expectedCount: result.notes.length, notes: result.notes };
-                            setBrowserNotes(result.notes);
-                            setFormError(null);
+                        } else if (result.threads) {
+                            saved(result.threads);
+                            setBrowserThreads(result.threads);
                         }
                     } catch {
-                        setFormError('Your browser could not save this note. Allow site storage and try again.');
+                        setFormError('Your browser could not save this post. Allow site storage and try again.');
                     }
                 } else {
-                    router.post('/voyage/notes', { title: message.title }, {
+                    const reply = message.reply ?? {};
+                    const url = isPost ? '/voyage/threads' : `/voyage/threads/${encodeURIComponent(String(reply.threadId))}/comments`;
+                    const data = isPost ? message.post : { body: reply.body, author: reply.author, parent_id: reply.parentId ?? null };
+                    router.post(url, data, {
                         preserveScroll: true,
                         preserveState: true,
                         onSuccess: (page) => {
                             if (contextRef.current.edition !== edition) return;
-                            const savedNotes = page.props.notes || [];
-                            if (savedNotes.length > previousCount) pendingSaveRef.current = { edition, expectedCount: savedNotes.length, notes: savedNotes };
-                            setFormError(null);
-                            sendToPreview({ type: 'voyage:notes', notes: savedNotes, error: null });
+                            const savedThreads = page.props.threads || [];
+                            saved(savedThreads);
+                            sendToPreview({ type: 'voyage:threads', threads: savedThreads, error: null });
                         },
                         onError: (errors) => {
                             if (contextRef.current.edition !== edition) return;
-                            const error = errors.title || 'Your note could not be saved.';
+                            const error = firstError(errors, 'Your post could not be saved.');
                             setFormError(error);
-                            sendToPreview({ type: 'voyage:notes', notes: contextRef.current.notes, error });
+                            sendToPreview({ type: 'voyage:threads', threads: contextRef.current.threads, error });
                         },
                     });
                 }
@@ -208,12 +218,12 @@ export default function Voyage({ edition = 'js', notes = [], standalone = false 
         setShowHint(false);
         setFindStatus(null);
         setFormError(null);
-        pendingSaveRef.current = null;
+        pendingPostRef.current = null;
     };
 
     const downloadSource = () => {
         const helpers = kitSource.replace(/^import React from 'react';\r?\n/m, '').replace(/^export /gm, '');
-        const downloadableSource = `import React from 'react';\n\n// The parent supplies notes, onSave, and error. Style with Tailwind.\n${helpers}\nconst Slipstream = { Button, Input, Card };\n\n${voyage.source}\n\nexport default App;\n`;
+        const downloadableSource = `import React from 'react';\n\n// The parent supplies threads, onPost, onReply, and error. Style with Tailwind.\n${helpers}\nconst Slipstream = { Button, Input, Textarea, Card };\n\n${voyage.source}\n\nexport default App;\n`;
         const blob = new Blob([downloadableSource], { type: 'text/javascript' });
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement('a');
@@ -240,7 +250,7 @@ export default function Voyage({ edition = 'js', notes = [], standalone = false 
     };
 
     const previewScript = standalone ? new URL('preview/preview.js', window.location.href).href : `${window.location.origin}/preview/preview.js`;
-    const previewDocument = `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your notes app preview</title>${previewStyles}<style>html,body{margin:0;background:#11101a;color:#f5f3fa;font-family:system-ui,sans-serif}body{min-height:100vh}</style></head><body><div id="root"></div><script src="${previewScript}"></script></body></html>`;
+    const previewDocument = `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your forum preview</title>${previewStyles}<style>html,body{margin:0;background:#11101a;color:#f5f3fa;font-family:system-ui,sans-serif}body{min-height:100vh}</style></head><body><div id="root"></div><script src="${previewScript}"></script></body></html>`;
 
     return (
         <>
@@ -249,16 +259,16 @@ export default function Voyage({ edition = 'js', notes = [], standalone = false 
                 <header className="border-b border-brand-border/40 bg-surface/70">
                     <div className="mx-auto flex max-w-[1680px] items-center justify-between gap-5 px-5 py-5 sm:px-8 lg:px-10">
                         <a href={standalone ? window.location.pathname : '/'} aria-label="Zefram home"><img src={zeframLockup} alt="Zefram" className="h-auto w-[175px] sm:w-[205px]" /></a>
-                        <div className="flex flex-wrap items-center justify-end gap-4 sm:gap-5"><a href={docsUrl('getting-started', { edition, name: moduleName, standalone })} className="rounded text-sm text-brand-light hover:text-ink focus-visible:outline-2 focus-visible:outline-brand-light">Docs</a>{!standalone && <a href={`/notes?edition=${edition}`} className="text-sm text-brand-light hover:text-ink">Notes module</a>}<span className="hidden text-sm font-medium tracking-wide text-muted sm:block">Maiden Voyage</span></div>
+                        <div className="flex flex-wrap items-center justify-end gap-4 sm:gap-5"><a href={docsUrl('getting-started', { edition, name: moduleName, standalone })} className="rounded text-sm text-brand-light hover:text-ink focus-visible:outline-2 focus-visible:outline-brand-light">Docs</a>{!standalone && <a href={`/forum?edition=${edition}`} className="text-sm text-brand-light hover:text-ink">Forum module</a>}<span className="hidden text-sm font-medium tracking-wide text-muted sm:block">Maiden Voyage</span></div>
                     </div>
                 </header>
                 <main className="mx-auto max-w-[1680px] px-5 pb-10 pt-8 sm:px-8 lg:px-10">
                     <div className="mb-7 flex flex-col justify-between gap-6 md:flex-row md:items-end">
                         <div>
                             <p className="mb-3 text-xs font-medium uppercase tracking-[0.15em] text-brand-light">A guided introduction to Zefram</p>
-                            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Build a notes app.</h1>
-                            <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">Name your app, connect a form, and show saved notes. Change the code, then check the result in your live preview.</p>
-                            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">Input state, validation, and storage are provided. You connect the form and render the saved list.</p>
+                            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Build a forum.</h1>
+                            <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">Name your forum, start threads, and grow conversations into reply trees. Change the code, then check the result in your live preview.</p>
+                            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">Threads, comments, validation, and storage are provided. You connect posting and render replies inside replies.</p>
                         </div>
                         <div className="shrink-0">
                             <p className="mb-2 text-xs text-muted">Choose your edition</p>
@@ -269,9 +279,9 @@ export default function Voyage({ edition = 'js', notes = [], standalone = false 
                         </div>
                     </div>
 
-                    {!isRevisedTour && <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-brand-border bg-brand/5 px-5 py-4"><div><p className="text-sm font-semibold text-ink">Your existing draft is preserved.</p><p className="mt-1 text-sm leading-6 text-muted">This draft uses an earlier tour. Keep editing it, or start the revised notes app tour. Your saved notes stay.</p></div><div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={downloadSource}>Download draft</Button><Button onClick={resetSource}>Start revised tour</Button></div></div>}
+                    {!isRevisedTour && <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-brand-border bg-brand/5 px-5 py-4"><div><p className="text-sm font-semibold text-ink">Your existing draft is preserved.</p><p className="mt-1 text-sm leading-6 text-muted">This draft uses an earlier tour. Keep editing it, or start the revised forum tour. Your threads stay.</p></div><div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={downloadSource}>Download draft</Button><Button onClick={resetSource}>Start revised tour</Button></div></div>}
 
-                    <nav className="mb-5 grid gap-3 md:grid-cols-3" aria-label="Notes app steps">
+                    <nav className="mb-5 grid gap-3 md:grid-cols-3" aria-label="Forum steps">
                         {missions.map((mission, index) => {
                             const isComplete = voyage.completed.includes(mission.id);
                             const isActive = index === activeMission;
@@ -280,7 +290,7 @@ export default function Voyage({ edition = 'js', notes = [], standalone = false 
                     </nav>
 
                     <section className="overflow-hidden rounded-lg border border-brand-border/55 bg-surface" aria-label="Guided live development workspace">
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-brand-border/40 bg-surface-raised px-5 py-3.5"><div className="flex items-center gap-2 text-sm font-medium text-ink"><Icon name="code" className="h-4 w-4 text-brand-light" />Your notes app<span className="hidden text-xs font-normal text-muted sm:inline">React + Slipstream</span></div><div className="flex flex-wrap gap-4"><button type="button" onClick={resetSource} disabled={isRevisedTour && voyage.source === starterSource && completedCount === 0} className="flex items-center gap-1.5 rounded text-xs text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-brand-light disabled:opacity-40"><Icon name="reset" />Reset starter</button><button type="button" onClick={downloadSource} className="flex items-center gap-1.5 rounded text-xs text-muted hover:text-brand-light focus-visible:outline-2 focus-visible:outline-brand-light"><Icon name="download" />Download draft</button></div></div>
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-brand-border/40 bg-surface-raised px-5 py-3.5"><div className="flex items-center gap-2 text-sm font-medium text-ink"><Icon name="code" className="h-4 w-4 text-brand-light" />Your forum<span className="hidden text-xs font-normal text-muted sm:inline">React + Slipstream</span></div><div className="flex flex-wrap gap-4"><button type="button" onClick={resetSource} disabled={isRevisedTour && voyage.source === starterSource && completedCount === 0} className="flex items-center gap-1.5 rounded text-xs text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-brand-light disabled:opacity-40"><Icon name="reset" />Reset starter</button><button type="button" onClick={downloadSource} className="flex items-center gap-1.5 rounded text-xs text-muted hover:text-brand-light focus-visible:outline-2 focus-visible:outline-brand-light"><Icon name="download" />Download draft</button></div></div>
                         <div className="grid xl:grid-cols-[300px_minmax(0,1fr)]">
                             <aside className="border-b border-brand-border/40 bg-surface-raised p-5 xl:border-b-0 xl:border-r" aria-label={`Step ${activeMission + 1} guide`}>
                                 <p className="mb-2 text-xs font-medium uppercase tracking-wide text-brand-light">Step {activeMission + 1} of 3</p>
@@ -303,7 +313,7 @@ export default function Voyage({ edition = 'js', notes = [], standalone = false 
                                 </div>
                                 <div className="min-w-0 bg-surface">
                                     <div className="flex h-11 items-center justify-between border-b border-brand-border/30 px-4"><span className="flex items-center gap-2 text-xs text-ink"><Icon name="preview" />Live preview</span><span className={`flex items-center gap-1.5 text-xs ${previewError ? 'text-rose-300' : 'text-brand-light'}`}><span className={`h-1.5 w-1.5 rounded-full ${previewError ? 'bg-rose-300' : 'bg-brand'}`} />{previewError ? 'Needs a fix' : previewReady ? 'Connected' : 'Connecting'}</span></div>
-                                    <iframe key={edition} ref={iframeRef} title="Live preview of your notes app" sandbox="allow-scripts allow-forms" srcDoc={previewDocument} className="h-[580px] w-full border-0 lg:h-[750px]" />
+                                    <iframe key={edition} ref={iframeRef} title="Live preview of your forum" sandbox="allow-scripts allow-forms" srcDoc={previewDocument} className="h-[580px] w-full border-0 lg:h-[750px]" />
                                     <div className="flex min-h-10 flex-wrap items-center justify-between gap-2 border-t border-brand-border/30 px-4 py-2 text-xs text-muted"><span role="status" aria-live="polite">{previewState}</span><span>{edition === 'js' ? 'Storage: this browser' : 'Storage: SQLite'}</span></div>
                                 </div>
                             </div>
@@ -311,12 +321,12 @@ export default function Voyage({ edition = 'js', notes = [], standalone = false 
                         {(previewError || draftError) && <div role="alert" className="border-t border-rose-400/20 bg-rose-400/5 px-5 py-3 font-mono text-sm leading-6 text-rose-300">{previewError || draftError}</div>}
                     </section>
                     {completedCount === 3 && <section className="mt-5 rounded-lg border border-brand-border bg-brand/5 px-5 py-5" aria-label="Continue from Maiden Voyage">
-                        <h2 className="text-xl font-semibold text-ink">Your notes app works.</h2>
-                        <p className="mt-2 text-sm leading-6 text-muted">You named the page, connected Save, and displayed stored notes. Make it a module in your project next.</p>
+                        <h2 className="text-xl font-semibold text-ink">Your forum works.</h2>
+                        <p className="mt-2 text-sm leading-6 text-muted">You named it, connected posting, and rendered a conversation tree with recursion. Make it a module in your project next.</p>
                         <form onSubmit={(event) => event.preventDefault()} className="mt-5 flex flex-wrap items-end gap-3">
                             <div className="w-full sm:w-72">
                                 <label htmlFor="voyage-module-name" className="mb-2 block text-sm font-semibold text-ink">Module name</label>
-                                <Input id="voyage-module-name" value={moduleName} onChange={(event) => setModuleName(event.target.value)} placeholder="Ideas" autoComplete="off" spellCheck={false} aria-invalid={Boolean(kitPlan.error)} aria-describedby={kitPlan.error ? 'voyage-module-error' : undefined} />
+                                <Input id="voyage-module-name" value={moduleName} onChange={(event) => setModuleName(event.target.value)} placeholder="Community" autoComplete="off" spellCheck={false} aria-invalid={Boolean(kitPlan.error)} aria-describedby={kitPlan.error ? 'voyage-module-error' : undefined} />
                             </div>
                             {kitPlan.error
                                 ? <Button disabled>Continue to kit setup</Button>

@@ -2,10 +2,10 @@
 
 use App\Providers\AppServiceProvider;
 use App\Providers\SlipstreamServiceProvider;
-use Notes\Providers\NotesServiceProvider;
+use Forum\Providers\ForumServiceProvider;
 
 return [
     AppServiceProvider::class,
     SlipstreamServiceProvider::class,
-    NotesServiceProvider::class,
+    ForumServiceProvider::class,
 ];

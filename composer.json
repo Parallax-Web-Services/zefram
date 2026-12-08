@@ -27,7 +27,7 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
-            "Notes\\": "modules/notes/src/"
+            "Forum\\": "modules/forum/src/"
         },
         "exclude-from-classmap": [
             "/vendor/parallax/cli/app/"
@@ -36,7 +36,7 @@
     "autoload-dev": {
         "psr-4": {
             "Tests\\": "tests/",
-            "Notes\\Database\\Factories\\": "modules/notes/database/factories/"
+            "Forum\\Database\\Factories\\": "modules/forum/database/factories/"
         }
     },
     "scripts": {
