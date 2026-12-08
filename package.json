@@ -3,10 +3,10 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build && vite build --config vite.browser.config.js && vite build --config vite.preview.config.js && node scripts/copy-preview.js",
-        "dev": "vite",
+        "build": "vp build && vp build --config vite.browser.config.ts && vp build --config vite.preview.config.ts && node scripts/copy-preview.js",
+        "dev": "vp dev",
         "test:js": "node --test packages/zefram-js/tests/runtime.test.js modules/notes/resources/js/tests/browser.test.js resources/js/tests/slipstream-kit.test.js",
-        "serve:js": "vite preview --config vite.browser.config.js --host 127.0.0.1 --port 4173"
+        "serve:js": "vp preview --config vite.browser.config.ts --host 127.0.0.1 --port 4173"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
@@ -14,7 +14,8 @@
         "concurrently": "^10.0.3",
         "laravel-vite-plugin": "^3.1",
         "tailwindcss": "^4.0.0",
-        "vite": "^8.0.0"
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+        "vite-plus": "1.8.0"
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
@@ -24,5 +25,8 @@
         "react": "^19.3.0",
         "react-dom": "^19.3.0",
         "sucrase": "^3.35.1"
+    },
+    "overrides": {
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
     }
 }
