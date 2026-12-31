@@ -53,7 +53,7 @@ export function createKitPlan(name = 'Community', edition = 'js') {
         files,
         migrationCommand: edition === 'php' ? 'php artisan migrate' : null,
         buildCommand: 'npm run build',
-        serveCommand: 'php artisan serve',
+        serveCommand: './aperture serve',
         visitPath: `/${slug}`,
     };
 }

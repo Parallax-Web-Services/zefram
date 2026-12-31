@@ -14,6 +14,7 @@ test('a JS kit plan keeps its source in one root module and registers its namesp
     assert.equal(plan.visitPath, '/community');
     assert.equal(plan.migrationCommand, null);
     assert.equal(plan.buildCommand, 'npm run build');
+    assert.equal(plan.serveCommand, './aperture serve');
     assert.ok(plan.files.includes('modules/community/resources/js/browser.js'));
     assert.ok(plan.files.includes('modules/community/src/Providers/CommunityServiceProvider.php'));
     assert.ok(plan.files.includes('modules/community/routes/web.php'));

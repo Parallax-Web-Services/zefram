@@ -44,15 +44,19 @@ function GettingStarted({ edition, tourUrl, nextUrl }) {
                 </>
             ) : (
                 <>
-                    <CodeExample label="Terminal">{'composer run setup\nexport PATH="$PWD:$PATH"\nphp artisan serve'}</CodeExample>
+                    <CodeExample label="First setup">{'composer run setup'}</CodeExample>
                     <p className="leading-7 text-muted">
-                        Use setup once in a fresh checkout: it installs dependencies, creates your local environment, prepares SQLite, and builds the frontend. If your app is already set up, run only the server command. Open the address printed by Artisan, usually <code className="font-mono text-sm text-ink">http://127.0.0.1:8000/</code>, then choose PHP in Maiden Voyage.
+                        Run setup once to install dependencies, prepare SQLite, and build the frontend.
+                    </p>
+                    <CodeExample label="Start your app">{'./aperture serve'}</CodeExample>
+                    <p className="leading-7 text-muted">
+                        Open the Site URL that Aperture prints, usually <code className="font-mono text-sm text-ink">http://127.0.0.1:8080/</code>.
+                        Choose PHP in Maiden Voyage. Press Ctrl+C in the terminal to stop.
                     </p>
                     <p className="mt-4 leading-7 text-muted">
-                        Slipstream is included by default through <code className="font-mono text-sm text-ink">parallax/cli</code>.
-                        On Linux or WSL, the PATH command selects this checkout's Slipstream executable for the current shell.
-                        Run it again in each new shell from the project directory, or use <code className="font-mono text-sm text-ink">./slipstream</code> directly.
-                        Artisan remains available for ordinary Laravel commands.
+                        Zefram includes Aperture and Slipstream through <code className="font-mono text-sm text-ink">parallax/cli</code>.
+                        The first run downloads Aperture for Linux x86-64 or WSL with glibc 2.34+, curl and tar.
+                        On other platforms, run <code className="font-mono text-sm text-ink">php artisan serve</code>.
                     </p>
                 </>
             )}

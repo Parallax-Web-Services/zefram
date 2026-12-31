@@ -101,7 +101,7 @@ export default function KitSetup({ name = 'Community', edition = 'js', standalon
                     <CodeBlock label="Build command" code={plan.buildCommand} />
                     <p className="text-sm leading-6 text-muted">Compiles your React page and Tailwind styles. If your Laravel server is not running, start it:</p>
                     <CodeBlock label="Server command" code={plan.serveCommand} />
-                    <p className="text-sm leading-6 text-muted">Use the address Artisan prints, then open <code className="text-ink">{plan.visitPath}</code>.{standalone ? ' Generated modules run on that Laravel server.' : ' If you are already viewing these docs on your Laravel server, use the link below.'}</p>
+                    <p className="text-sm leading-6 text-muted">Open the Site URL that Aperture prints, then visit <code className="text-ink">{plan.visitPath}</code>.{standalone ? ' Generated modules run on that Laravel server.' : ' If you are already viewing these docs on your Laravel server, use the link below.'}</p>
                     {!standalone && <a href={plan.visitPath} className="mt-3 inline-flex rounded-md border border-brand-border bg-[image:var(--brand-gradient)] px-4 py-2.5 text-sm font-semibold text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-brand-light">Open {plan.visitPath}</a>}
                     <p className="mt-4 text-sm leading-6 text-muted">Expected result: your forum opens. Start a thread, reply to a comment, and reload the page; the conversation stays {kitEdition === 'js' ? 'in this browser' : 'in your database, shared with everyone using the app'}. This new module starts with its own threads.</p>
                 </li>

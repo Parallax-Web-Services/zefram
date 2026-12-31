@@ -1,0 +1,14 @@
+#!/bin/sh
+# The project entry point targets this checkout even when invoked via PATH.
+set -eu
+project=$(dirname "$(readlink -f "$0")")
+launcher="$project/vendor/bin/aperture"
+if [ ! -x "$launcher" ]; then
+    echo "Aperture is missing. Run composer install in $project first." >&2
+    exit 1
+fi
+if [ "${1:-}" = serve ]; then
+    shift
+    exec "$launcher" serve --laravel "$project" "$@"
+fi
+exec "$launcher" "$@"

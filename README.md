@@ -22,6 +22,7 @@ The current MVP includes:
 - **Maiden Voyage**: build a forum with editable code and a live preview. Name it, connect the form that starts a thread, and render replies inside replies with a recursive component.
 - **JS and PHP editions**: browser storage for the JS edition, or shared database storage for the PHP edition.
 - **A reusable Forum module**: threads, comments, and nested replies. Its PHP source, routes, database files, and React screen live together in `modules/forum`, with its own `Forum\` namespace.
+- **APERTURE**: run the PHP project through a local Aperture gateway with `./aperture serve`.
 - **SLIPSTREAM CLI**: included by default through `parallax/cli`; use the project command to scaffold editable kits.
 - **SLIPSTREAM kits**: copy the Forum feature into your own module, then edit the generated files.
 - **Local documentation** for getting started, modules, and kits.
@@ -65,15 +66,16 @@ From a fresh checkout:
 
 ```sh
 composer run setup
-export PATH="$PWD:$PATH"
-php artisan serve
+./aperture serve
 ```
 
-The setup script installs PHP and frontend dependencies, creates `.env` when missing, generates the application key, prepares the configured database, and builds the frontend. The default local database is SQLite.
+Run setup once to install dependencies, create your local environment, prepare SQLite and build the frontend. For later sessions, run just `./aperture serve`. Open the **Site** URL, normally [http://127.0.0.1:8080](http://127.0.0.1:8080). Press **Ctrl+C** to stop both Aperture and PHP.
 
-SLIPSTREAM CLI is installed by default through `parallax/cli`. On Linux or WSL, run the PATH command from your project directory once per shell to select this checkout’s `slipstream` executable. You can also invoke `./slipstream` directly from the checkout. ARTISAN remains available for ordinary LARAVEL commands.
+Zefram includes Aperture and Slipstream through `parallax/cli`. Use `./aperture status` in another terminal to inspect the running gateway. To change the port, run `./aperture serve --port 9000`. Use `./slipstream` for kits.
 
-Open the address printed by ARTISAN, usually [http://127.0.0.1:8000](http://127.0.0.1:8000). Choose JS or PHP in Maiden Voyage. The PHP edition saves threads and comments in the database, shared by everyone using the app.
+The first launch downloads a verified Linux x86-64 build for Linux or WSL with glibc 2.34+, curl and tar. [Aperture CLI guide](https://aperture.parallax.link/docs/cli). The project launcher runs PHP’s development server as your user. Use it only for trusted local projects. On other platforms, use `php artisan serve`.
+
+Open Maiden Voyage. Choose the JS or PHP edition. The PHP edition saves threads and comments in the database, shared by everyone using the app.
 
 For ongoing development, use:
 
