@@ -1,11 +1,22 @@
 #!/bin/sh
 # The project entry point targets this checkout even when invoked via PATH.
 set -eu
-project=$(dirname "$(readlink -f "$0")")
+target=$0
+while [ -L "$target" ]; do
+    link=$(readlink "$target")
+    case "$link" in
+        /*) target=$link ;;
+        *) target=$(dirname "$target")/$link ;;
+    esac
+done
+project=$(CDPATH= cd -- "$(dirname "$target")" && pwd -P)
 launcher="$project/vendor/bin/aperture"
 if [ ! -x "$launcher" ]; then
     echo "Aperture is missing. Run composer install in $project first." >&2
     exit 1
+fi
+if [ "${1:-}" = link ]; then
+    cd "$project"
 fi
 if [ "${1:-}" = serve ]; then
     shift

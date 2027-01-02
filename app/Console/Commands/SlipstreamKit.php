@@ -105,7 +105,7 @@ class SlipstreamKit extends Command
         }
 
         $this->line($step++.'. Run npm run build.');
-        $this->line($step++.'. Run php artisan serve if your application is not already running.');
+        $this->line($step++.'. Run composer run dev if your application is not already running.');
         $this->line($step.'. Visit /'.$slug.'.'.($edition === 'js' ? ' Threads stay in this browser.' : ''));
 
         return self::SUCCESS;

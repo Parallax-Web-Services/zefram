@@ -2994,12 +2994,12 @@
             "source": {
                 "type": "git",
                 "url": "https://gitlab.com/parallax-web-services/cli.git",
-                "reference": "4bbd0ab954a6046263d29ed24e17bdaa929b5dc8"
+                "reference": "7d72b32e04ea547cbe850b968f22d633729fa904"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://gitlab.com/api/v4/projects/parallax-web-services%2Fcli/repository/archive.zip?sha=4bbd0ab954a6046263d29ed24e17bdaa929b5dc8",
-                "reference": "4bbd0ab954a6046263d29ed24e17bdaa929b5dc8",
+                "url": "https://gitlab.com/api/v4/projects/parallax-web-services%2Fcli/repository/archive.zip?sha=7d72b32e04ea547cbe850b968f22d633729fa904",
+                "reference": "7d72b32e04ea547cbe850b968f22d633729fa904",
                 "shasum": ""
             },
             "require": {
@@ -3062,7 +3062,7 @@
             "support": {
                 "source": "https://gitlab.com/parallax-web-services/cli/-/tree/master"
             },
-            "time": "2026-12-31T00:51:14-05:00"
+            "time": "2027-01-02T11:50:57-05:00"
         },
         {
             "name": "phpoption/phpoption",

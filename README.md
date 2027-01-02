@@ -62,28 +62,23 @@ You’ll need:
 - **NODE.JS 24** and **NPM**.
 - **GIT** to clone the source.
 
-From a fresh checkout:
+From a fresh checkout, run setup once. It installs dependencies, prepares SQLite and builds the frontend.
 
 ```sh
 composer run setup
-./aperture serve
 ```
 
-Run setup once to install dependencies, create your local environment, prepare SQLite and build the frontend. For later sessions, run just `./aperture serve`. Open the **Site** URL, normally [http://127.0.0.1:8080](http://127.0.0.1:8080). Press **Ctrl+C** to stop both Aperture and PHP.
-
-Zefram includes Aperture and Slipstream through `parallax/cli`. Use `./aperture status` in another terminal to inspect the running gateway. To change the port, run `./aperture serve --port 9000`. Use `./slipstream` for kits.
-
-The first launch downloads a verified Linux x86-64 build for Linux or WSL with glibc 2.34+, curl and tar. [Aperture CLI guide](https://aperture.parallax.link/docs/cli). The project launcher runs PHP’s development server as your user. Use it only for trusted local projects. On other platforms, use `php artisan serve`.
-
-Open Maiden Voyage. Choose the JS or PHP edition. The PHP edition saves threads and comments in the database, shared by everyone using the app.
-
-For ongoing development, use:
+Start each development session with one command.
 
 ```sh
 composer run dev
 ```
 
-Use ARTISAN if you prefer it.
+This starts Aperture, Vite, the queue and the log viewer when available. Open the **Site** URL that Aperture prints, usually [http://127.0.0.1:8080](http://127.0.0.1:8080). Press **Ctrl+C** to stop. Open Maiden Voyage and choose the JS or PHP edition. The PHP edition saves threads and comments in the database.
+
+Zefram includes Aperture and Slipstream through `parallax/cli`. For a server without the other processes, run `./aperture serve`. To choose a port, run `./aperture serve --port 9000`. For [local HTTPS](https://aperture.parallax.link/docs/local-https), run `./aperture link` instead. Use `./aperture status` in another terminal to inspect the gateway. Use `./slipstream` for kits.
+
+The first launch verifies and caches a Linux x86-64 or ARM64 build. Linux needs glibc 2.34+, curl and tar. On Windows, use WSL 2 or the bundled `.\aperture.cmd` bridge to your WSL distribution. On macOS use a running Lima VM with access to the project. Install PHP and the app's dependencies in the environment serving the site. The local server runs trusted code as your user. [Aperture CLI guide](https://aperture.parallax.link/docs/cli)
 
 ### Install with ARCHER
 

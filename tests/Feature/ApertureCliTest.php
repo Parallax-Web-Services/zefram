@@ -3,11 +3,28 @@
 namespace Tests\Feature;
 
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Foundation\DevCommands;
+use Laravel\Pail\PailServiceProvider;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
 class ApertureCliTest extends TestCase
 {
+    public function test_dev_runs_one_aperture_server_alongside_the_existing_processes(): void
+    {
+        $commands = DevCommands::commands();
+        $servers = array_values(array_filter($commands, fn (array $command) => $command['name'] === 'server'));
+
+        $this->assertCount(1, $servers);
+        $this->assertSame(PHP_OS_FAMILY === 'Windows' ? 'aperture.cmd serve' : './aperture serve', $servers[0]['command']);
+        $names = array_column($commands, 'name');
+        $this->assertContains('queue', $names);
+        $this->assertContains('vite', $names);
+        if (function_exists('pcntl_fork') && $this->app->providerIsLoaded(PailServiceProvider::class)) {
+            $this->assertContains('logs', $names);
+        }
+    }
+
     public function test_serve_uses_this_project_and_passes_through_the_native_exit_code(): void
     {
         $files = new Filesystem;

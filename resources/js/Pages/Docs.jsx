@@ -48,15 +48,17 @@ function GettingStarted({ edition, tourUrl, nextUrl }) {
                     <p className="leading-7 text-muted">
                         Run setup once to install dependencies, prepare SQLite, and build the frontend.
                     </p>
-                    <CodeExample label="Start your app">{'./aperture serve'}</CodeExample>
+                    <CodeExample label="Start development">{'composer run dev'}</CodeExample>
                     <p className="leading-7 text-muted">
-                        Open the Site URL that Aperture prints, usually <code className="font-mono text-sm text-ink">http://127.0.0.1:8080/</code>.
+                        Aperture starts alongside Vite, the queue and log viewer. Open its Site URL, usually <code className="font-mono text-sm text-ink">http://127.0.0.1:8080/</code>.
                         Choose PHP in Maiden Voyage. Press Ctrl+C in the terminal to stop.
                     </p>
                     <p className="mt-4 leading-7 text-muted">
                         Zefram includes Aperture and Slipstream through <code className="font-mono text-sm text-ink">parallax/cli</code>.
-                        The first run downloads Aperture for Linux x86-64 or WSL with glibc 2.34+, curl and tar.
-                        On other platforms, run <code className="font-mono text-sm text-ink">php artisan serve</code>.
+                        For the web server alone, run <code className="font-mono text-sm text-ink">./aperture serve</code>.
+                        For local HTTPS, run <code className="font-mono text-sm text-ink">./aperture link</code>.
+                        The first run downloads a verified Linux build for x86-64 or ARM64. See the{' '}
+                        <a className="text-brand-light underline" href="https://aperture.parallax.link/docs/cli#platform-requirements">platform guide</a> for WSL 2 and Lima setup.
                     </p>
                 </>
             )}
