@@ -50,15 +50,20 @@ function GettingStarted({ edition, tourUrl, nextUrl }) {
                     </p>
                     <CodeExample label="Start development">{'composer run dev'}</CodeExample>
                     <p className="leading-7 text-muted">
-                        Aperture starts alongside Vite, the queue and log viewer. Open its Site URL, usually <code className="font-mono text-sm text-ink">http://127.0.0.1:8080/</code>.
+                        Aperture starts alongside Vite, the queue and the log viewer when available. Open the Site URL that Aperture prints, usually <code className="font-mono text-sm text-ink">http://127.0.0.1:8080/</code>.
                         Choose PHP in Maiden Voyage. Press Ctrl+C in the terminal to stop.
                     </p>
                     <p className="mt-4 leading-7 text-muted">
                         Zefram includes Aperture and Slipstream through <code className="font-mono text-sm text-ink">parallax/cli</code>.
-                        For the web server alone, run <code className="font-mono text-sm text-ink">./aperture serve</code>.
-                        For local HTTPS, run <code className="font-mono text-sm text-ink">./aperture link</code>.
-                        The first run downloads a verified Linux build for x86-64 or ARM64. See the{' '}
-                        <a className="text-brand-light underline" href="https://aperture.parallax.link/docs/cli#platform-requirements">platform guide</a> for WSL 2 and Lima setup.
+                        On first launch, the project launcher downloads, verifies and caches a{' '}
+                        <a className="text-brand-light underline" href="https://aperture.parallax.link/docs/cli#platform-requirements">native build</a>{' '}
+                        for Windows x86-64, macOS on Apple silicon or Intel, or Linux x86-64 or ARM64.
+                    </p>
+                    <p className="mt-4 leading-7 text-muted">
+                        To run just the web server, use <code className="font-mono text-sm text-ink">.\aperture.cmd serve</code> in Windows PowerShell
+                        or <code className="font-mono text-sm text-ink">./aperture serve</code> on macOS and Linux.
+                        For <a className="text-brand-light underline" href="https://aperture.parallax.link/docs/local-https">local HTTPS</a>,
+                        run <code className="font-mono text-sm text-ink">.\aperture.cmd link</code> or <code className="font-mono text-sm text-ink">./aperture link</code>.
                     </p>
                 </>
             )}

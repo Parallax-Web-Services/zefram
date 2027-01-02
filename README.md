@@ -22,7 +22,7 @@ The current MVP includes:
 - **Maiden Voyage**: build a forum with editable code and a live preview. Name it, connect the form that starts a thread, and render replies inside replies with a recursive component.
 - **JS and PHP editions**: browser storage for the JS edition, or shared database storage for the PHP edition.
 - **A reusable Forum module**: threads, comments, and nested replies. Its PHP source, routes, database files, and React screen live together in `modules/forum`, with its own `Forum\` namespace.
-- **APERTURE**: run the PHP project through a local Aperture gateway with `./aperture serve`.
+- **APERTURE** runs the PHP app locally on Windows, macOS and Linux as part of `composer run dev`.
 - **SLIPSTREAM CLI**: included by default through `parallax/cli`; use the project command to scaffold editable kits.
 - **SLIPSTREAM kits**: copy the Forum feature into your own module, then edit the generated files.
 - **Local documentation** for getting started, modules, and kits.
@@ -76,9 +76,24 @@ composer run dev
 
 This starts Aperture, Vite, the queue and the log viewer when available. Open the **Site** URL that Aperture prints, usually [http://127.0.0.1:8080](http://127.0.0.1:8080). Press **Ctrl+C** to stop. Open Maiden Voyage and choose the JS or PHP edition. The PHP edition saves threads and comments in the database.
 
-Zefram includes Aperture and Slipstream through `parallax/cli`. For a server without the other processes, run `./aperture serve`. To choose a port, run `./aperture serve --port 9000`. For [local HTTPS](https://aperture.parallax.link/docs/local-https), run `./aperture link` instead. Use `./aperture status` in another terminal to inspect the gateway. Use `./slipstream` for kits.
+Zefram includes Aperture and Slipstream through `parallax/cli`. On first launch, the project launcher downloads the native Aperture build, checks its SHA-256 and caches it for your user. Run only projects you trust. Aperture runs PHP with your account's permissions.
 
-The first launch verifies and caches a Linux x86-64 or ARM64 build. Linux needs glibc 2.34+, curl and tar. On Windows, use WSL 2 or the bundled `.\aperture.cmd` bridge to your WSL distribution. On macOS use a running Lima VM with access to the project. Install PHP and the app's dependencies in the environment serving the site. The local server runs trusted code as your user. [Aperture CLI guide](https://aperture.parallax.link/docs/cli)
+### Run Aperture on its own
+
+After setup, use these commands from the project directory when you only need the web server.
+
+| Task | Windows PowerShell | macOS and Linux |
+| --- | --- | --- |
+| Start the server | `.\aperture.cmd serve` | `./aperture serve` |
+| Choose a port | `.\aperture.cmd serve --port 9000` | `./aperture serve --port 9000` |
+| Preview over [local HTTPS](https://aperture.parallax.link/docs/local-https) | `.\aperture.cmd link` | `./aperture link` |
+| Check status in another terminal | `.\aperture.cmd status` | `./aperture status` |
+
+The [Aperture launcher](https://aperture.parallax.link/docs/cli#platform-requirements) supports these platforms.
+
+- **Windows x86-64** with Windows PowerShell 5.1 and the system `tar.exe`.
+- **macOS on Apple silicon or Intel** with `curl`, `tar` and `shasum`.
+- **Linux x86-64 or ARM64** with glibc 2.34 or newer, `curl`, `tar` and `sha256sum`.
 
 ### Install with ARCHER
 
@@ -112,7 +127,7 @@ On the LARAVEL server:
 
 The first SLIPSTREAM kit is Forum. Run the generator from the full ZEFRAM application with PHP 8.4 or newer, including for the JS edition.
 
-On Linux or WSL, select this project’s CLI once per shell from the project directory:
+On Windows, replace `slipstream` with `php .\slipstream` in the commands below. On macOS and Linux, select this project’s CLI once per shell from the project directory.
 
 ```sh
 export PATH="$PWD:$PATH"
